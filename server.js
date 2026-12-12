@@ -139,6 +139,7 @@ function sessionId(req) {
 }
 
 const app = express();
+app.use('/app', require('./app-api'));   // تطبيق SUNanime
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '700kb' }));

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Admin — WAYANIME</title>
+<title>Admin — Sunshine</title>
 <style>
 :root{--bg:#07030f;--panel:#150a2a;--panel2:#1c1030;--tx:#fbf4ff;--mut:#b7a3d6;--line:#3a2461;--ac:#b04bff;--ac2:#ff7ad9;--ok:#1f9d55;--bad:#d64545}
 *{box-sizing:border-box}
@@ -480,7 +480,7 @@ loadUsers(); loadLog(); setInterval(() => { if(!PAUSED){ loadUsers(); loadLog() 
 // ---- pro extras ----
 const ICO = Object.fromEntries(['ov','nt','pk','st','pb','bp','dm','au','rp','sf','tr'].map(k => [k, SV(IC[k])]));
 document.querySelectorAll('#tabs button').forEach(b => { b.dataset.l = b.textContent; b.innerHTML = (ICO[b.dataset.t] || SV('<circle cx="12" cy="12" r="3"/>')) + '&nbsp; ' + b.dataset.l });
-$('tabs').insertAdjacentHTML('afterbegin', '<div class="brand"><img src="/favicon.png" alt=""><div>WAYANIME<small>Admin panel</small></div></div>');
+$('tabs').insertAdjacentHTML('afterbegin', '<div class="brand"><img src="/favicon.png" alt=""><div>Sunshine<small>Admin panel</small></div></div>');
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b) $('ttl').textContent = b.dataset.l });
 setInterval(() => { $('clock').textContent = new Date().toLocaleTimeString() }, 1000);
 const ago = t => { if(!t) return '—'; const d = Date.now() - t, m = d / 6e4; return m < 1 ? 'just now' : m < 60 ? Math.floor(m) + 'm ago' : m < 1440 ? Math.floor(m / 60) + 'h ago' : Math.floor(m / 1440) + 'd ago' };

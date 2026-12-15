@@ -9,6 +9,8 @@ const PLATFORMS = { android: { ext: 'apk', magic: [0x50, 0x4b], mime: 'applicati
 const IMG_MAX = 8 * 1024 * 1024;
 const FILE_MAX = (Number(process.env.APPS_MAX_MB) || 2048) * 1024 * 1024;
 const DIR = process.env.APPS_DIR || path.join(__dirname, 'data', 'apps');
+const VID_MAX = (Number(process.env.APPS_VIDEO_MB) || 200) * 1024 * 1024; // أقصى حجم للفيديو
+const SHOT_MAX_N = 8; // أقصى عدد سكرينات للتطبيق
 
 const DEFAULT_STEPS = {
   android: ['نزّل ملف APK بالزر فوق.', 'افتح الملف من «التنزيلات». إذا طلب منك الهاتف، فعّل «السماح بالتثبيت من هذا المصدر».', 'اضغط «تثبيت» وانتظر حتى يكمل.', 'افتح التطبيق وسجّل الدخول بحسابك فـ الموقع باش تتسجل نسختك وتوصلك إشعارات التحديث.'],
@@ -19,6 +21,7 @@ const CH = 4 * 1024 * 1024; // حجم القطعة فـ قاعدة البيان�
 module.exports = function ({ pool, app, need, sessionId, adminId, isAdmin, db, store, persist, pushNote, socOf, logEvent, rid, txt }) {
   fs.mkdirSync(path.join(DIR, 'img'), { recursive: true });
   fs.mkdirSync(path.join(DIR, 'bin'), { recursive: true });
+  fs.mkdirSync(path.join(DIR, 'vid'), { recursive: true });
   // التخزين: 'pg' = ملفات APK/EXE تتخزن قطع فـ Postgres (تخدم حتى لأكثر من 500MB، ما تتمسحش مع النشر)، 'disk' = قرص السيرفر
   const PG = !!pool && process.env.APPS_STORAGE !== 'disk';
   let pgReady = null;
@@ -93,6 +96,15 @@ module.exports = function ({ pool, app, need, sessionId, adminId, isAdmin, db, s
     return { avg: L.length ? Math.round(L.reduce((t, x) => t + x, 0) / L.length * 10) / 10 : 0, n: L.length };
   };
     const imgUrl = (a, k) => (a[k] ? '/apps-files/img/' + a.id + '/' + k + '?v=' + a[k] : null);
+  const shotUrl = (a, s) => '/apps-files/shot/' + a.id + '/' + s.id + '?v=' + s.t;
+  const ytId = (u) => { const m = /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : null; };
+  function videoOf(a) { // { kind: 'file' | 'yt' | 'link', url }
+    const v = a.video; if (!v) return null;
+    if (v.f) return { kind: 'file', url: '/apps-files/video/' + a.id + '?v=' + v.t, size: v.size || 0 };
+    if (v.url) { const y = ytId(v.url); return y ? { kind: 'yt', url: 'https://www.youtube-nocookie.com/embed/' + y } : { kind: 'link', url: v.url }; }
+    return null;
+  }
+  const okBuild = (b) => { b = String(b == null ? '' : b).trim(); return /^[0-9A-Za-z._-]{1,20}$/.test(b) ? b : ''; };
   const myBuild = (uid, appId, p) => (uid && db[uid] ? (ax(uid).b[appId + ':' + p] || null) : null);
 
   function summary(a, uid) {
@@ -100,10 +112,10 @@ module.exports = function ({ pool, app, need, sessionId, adminId, isAdmin, db, s
     for (const p of Object.keys(PLATFORMS)) {
       const r = a.rel && a.rel[p]; if (!r) continue;
       const mb = myBuild(uid, a.id, p);
-      rels[p] = { v: r.v, size: r.size || 0, t: r.t, dl: r.dl || 0, ext: !!r.url, mine: mb ? mb.v : null, update: !!(mb && cmpVer(mb.v, r.v) < 0) };
+      rels[p] = { v: r.v, b: r.b || null, size: r.size || 0, t: r.t, dl: r.dl || 0, ext: !!r.url, mine: mb ? mb.v : null, update: !!(mb && cmpVer(mb.v, r.v) < 0) };
     }
     const favN = Object.keys(db).reduce((n, id) => n + (db[id].ax && db[id].ax.fav.includes(a.id) ? 1 : 0), 0);
-    return { id: a.id, name: a.name, tag: a.tag || '', icon: imgUrl(a, 'icon'), cover: imgUrl(a, 'cover'), rel: rels, rating: stars(a.id),
+    return { id: a.id, name: a.name, tag: a.tag || '', icon: imgUrl(a, 'icon'), cover: imgUrl(a, 'cover'), shots: (a.shots || []).map((s) => ({ id: s.id, url: shotUrl(a, s) })), video: videoOf(a), rel: rels, rating: stars(a.id),
       comments: (X.cm[a.id] || []).length, favs: favN, fav: !!(uid && ax(uid).fav.includes(a.id)), hidden: !!a.hidden, t: a.t };
   }
 
@@ -157,9 +169,9 @@ module.exports = function ({ pool, app, need, sessionId, adminId, isAdmin, db, s
   function publish(a, p, o) { // o: { v, notes, size, sha, file, url }
     const old = a.rel[p];
     if (old && old.file && old.file !== o.file) dropFile(old);
-    a.rel[p] = { v: o.v, notes: o.notes || '', t: Date.now(), size: o.size || 0, sha: o.sha || null, file: o.file || null, pg: !!o.pg, url: o.url || null, dl: old ? old.dl || 0 : 0 };
+    a.rel[p] = { v: o.v, b: o.b || null, notes: o.notes || '', t: Date.now(), size: o.size || 0, sha: o.sha || null, file: o.file || null, pg: !!o.pg, url: o.url || null, dl: old ? old.dl || 0 : 0 };
     a.hist = a.hist || [];
-    a.hist.unshift({ p, v: o.v, notes: o.notes || '', t: Date.now() });
+    a.hist.unshift({ p, v: o.v, b: o.b || null, notes: o.notes || '', t: Date.now() });
     if (a.hist.length > 40) a.hist.length = 40;
   }
 
@@ -230,7 +242,7 @@ module.exports = function ({ pool, app, need, sessionId, adminId, isAdmin, db, s
     for (const p of Object.keys(PLATFORMS)) {
       const r = a.rel[p]; if (!r) continue;
       const mb = myBuild(uid, a.id, p);
-      rels[p] = { v: r.v, notes: r.notes, t: r.t, size: r.size, sha: r.sha, dl: r.dl || 0, ext: !!r.url, mine: mb ? mb.v : null, update: !!(mb && cmpVer(mb.v, r.v) < 0) };
+      rels[p] = { v: r.v, b: r.b || null, notes: r.notes, t: r.t, size: r.size, sha: r.sha, dl: r.dl || 0, ext: !!r.url, mine: mb ? mb.v : null, update: !!(mb && cmpVer(mb.v, r.v) < 0) };
     }
     const friends = [];
     if (uid) for (const f of socOf(uid).f) {
@@ -298,6 +310,20 @@ module.exports = function ({ pool, app, need, sessionId, adminId, isAdmin, db, s
     res.download(f, a.name.replace(/[^\w.-]+/g, '_') + '-' + r.v + '.' + PLATFORMS[p].ext);
   });
 
+  const seeHidden = (req) => { const u = sessionId(req); return !!u && isAdmin(u); };
+  app.get('/apps-files/shot/:id/:sid', (req, res) => {
+    const a = X.apps[req.params.id], s = a && (a.shots || []).find((x) => x.id === req.params.sid);
+    if (!s || (a.hidden && !seeHidden(req))) return res.sendStatus(404);
+    res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    res.sendFile(path.join(DIR, 'img', s.f), (e) => { if (e && !res.headersSent) res.sendStatus(404); });
+  });
+  app.get('/apps-files/video/:id', (req, res) => { // sendFile يدعم Range تلقائياً (تقديم/تأخير الفيديو)
+    const a = X.apps[req.params.id];
+    if (!a || !a.video || !a.video.f || (a.hidden && !seeHidden(req))) return res.sendStatus(404);
+    res.set('Cache-Control', 'public, max-age=3600');
+    res.sendFile(path.join(DIR, 'vid', a.video.f), (e) => { if (e && !res.headersSent) res.sendStatus(404); });
+  });
+
   // ---------- admin ----------
   app.get('/api/admin/apps', (req, res) => {
     const me = adminId(req, res); if (!me) return;
@@ -309,9 +335,9 @@ module.exports = function ({ pool, app, need, sessionId, adminId, isAdmin, db, s
         for (const p of Object.keys(PLATFORMS)) { const b = d.b[a.id + ':' + p]; if (b) { const k = p + ' ' + b.v; builds[k] = (builds[k] || 0) + 1; } }
       }
       return { ...summary(a, null), desc: a.desc || '', steps: a.steps || {}, hist: (a.hist || []).slice(0, 10), builds,
-        relFull: Object.fromEntries(Object.entries(a.rel).map(([p, r]) => [p, { v: r.v, notes: r.notes, url: r.url || '', size: r.size, sha: r.sha, dl: r.dl || 0, t: r.t }])) };
+        relFull: Object.fromEntries(Object.entries(a.rel).map(([p, r]) => [p, { v: r.v, b: r.b || '', notes: r.notes, url: r.url || '', size: r.size, sha: r.sha, dl: r.dl || 0, t: r.t }])) };
     });
-    res.json({ apps, users: total, dir: PG ? 'Postgres (قاعدة البيانات)' : DIR, maxMB: FILE_MAX / 1048576 });
+    res.json({ apps, users: total, dir: PG ? 'Postgres (قاعدة البيانات)' : DIR, maxMB: FILE_MAX / 1048576, maxVideoMB: VID_MAX / 1048576, maxShots: SHOT_MAX_N });
   });
 
   const cleanSteps = (arr) => { const L = Array.isArray(arr) ? arr.map((s) => txt(s, 300)).filter(Boolean).slice(0, 12) : []; return L.length ? L : null; }; // null = use the default steps
@@ -336,6 +362,7 @@ module.exports = function ({ pool, app, need, sessionId, adminId, isAdmin, db, s
     const a = X.apps[req.params.id]; if (!a) return res.status(404).json({});
     Object.values(a.rel).forEach(dropFile);
     ['iconF', 'coverF'].forEach((k) => rm(a[k] && path.join(DIR, 'img', a[k])));
+    (a.shots || []).forEach((x) => rm(path.join(DIR, 'img', x.f))); dropVideo(a);
     delete X.apps[a.id]; delete X.cm[a.id]; delete X.rt[a.id];
     Object.keys(db).forEach((u) => { const d = db[u].ax; if (d) { d.fav = d.fav.filter((x) => x !== a.id); Object.keys(d.b).forEach((k) => { if (k.startsWith(a.id + ':')) delete d.b[k]; }); } });
     logEvent(me, 'admin', 'App deleted: ' + a.name); persist(); res.json({ ok: true });
@@ -357,16 +384,67 @@ module.exports = function ({ pool, app, need, sessionId, adminId, isAdmin, db, s
     persist(); res.json({ ok: true, url: imgUrl(a, k), size: r.size });
   }));
 
+  // سكرينات (حتى SHOT_MAX_N): كل رفع يزيد سكرين واحد
+  app.put('/api/admin/apps/:id/shot', guard(async (req, res) => {
+    const me = adminId(req, res); if (!me) { req.resume(); return; }
+    const a = X.apps[req.params.id]; if (!a) { req.resume(); return res.status(404).json({}); }
+    a.shots = a.shots || [];
+    if (a.shots.length >= SHOT_MAX_N) { req.resume(); return res.status(400).json({ error: 'الحد الأقصى ' + SHOT_MAX_N + ' سكرينات — امسح وحدة قبل' }); }
+    const sid = rid(), tmp = a.id + '-shot-' + sid;
+    const dest = path.join(DIR, 'img', tmp + '.tmp');
+    let ext = 'jpg';
+    const r = await receive(req, dest, IMG_MAX, (c) => { ext = imgKind(c); return !!ext; });
+    const f = tmp + '.' + ext; fs.renameSync(dest, path.join(DIR, 'img', f));
+    a.shots.push({ id: sid, f, t: Date.now() });
+    persist(); res.json({ ok: true, id: sid, url: shotUrl(a, a.shots[a.shots.length - 1]), size: r.size });
+  }));
+  app.delete('/api/admin/apps/:id/shot/:sid', (req, res) => {
+    const me = adminId(req, res); if (!me) return;
+    const a = X.apps[req.params.id], i = a ? (a.shots || []).findIndex((x) => x.id === req.params.sid) : -1;
+    if (i < 0) return res.status(404).json({});
+    rm(path.join(DIR, 'img', a.shots[i].f)); a.shots.splice(i, 1); persist(); res.json({ ok: true });
+  });
+
+  // فيديو: ملف mp4/webm مرفوع، أو رابط (YouTube / https مباشر)
+  const dropVideo = (a) => { if (a && a.video && a.video.f) rm(path.join(DIR, 'vid', a.video.f)); if (a) a.video = null; };
+  app.put('/api/admin/apps/:id/video', guard(async (req, res) => {
+    const me = adminId(req, res); if (!me) { req.resume(); return; }
+    const a = X.apps[req.params.id]; if (!a) { req.resume(); return res.status(404).json({}); }
+    const base = a.id + '-video-' + Date.now(), dest = path.join(DIR, 'vid', base + '.tmp');
+    let ext = 'mp4';
+    const r = await receive(req, dest, VID_MAX, (c) => {
+      if (c.length >= 12 && c.toString('latin1', 4, 8) === 'ftyp') { ext = 'mp4'; return true; }
+      if (starts(c, [0x1a, 0x45, 0xdf, 0xa3])) { ext = 'webm'; return true; }
+      return false;
+    });
+    const f = base + '.' + ext; fs.renameSync(dest, path.join(DIR, 'vid', f));
+    dropVideo(a); a.video = { f, ext, t: Date.now(), size: r.size };
+    persist(); res.json({ ok: true, video: videoOf(a) });
+  }));
+  app.post('/api/admin/apps/:id/video', (req, res) => { // رابط الفيديو
+    const me = adminId(req, res); if (!me) return;
+    const a = X.apps[req.params.id]; if (!a) return res.status(404).json({});
+    const url = String((req.body || {}).url || '').trim();
+    if (!/^https:\/\/[^\s]{4,500}$/.test(url)) return res.status(400).json({ error: 'الرابط لازم يبدا بـ https://' });
+    dropVideo(a); a.video = { url, t: Date.now() };
+    persist(); res.json({ ok: true, video: videoOf(a) });
+  });
+  app.delete('/api/admin/apps/:id/video', (req, res) => {
+    const me = adminId(req, res); if (!me) return;
+    const a = X.apps[req.params.id]; if (!a) return res.status(404).json({});
+    dropVideo(a); persist(); res.json({ ok: true });
+  });
+
   async function releaseHandler(req, res, isFile) {
     const me = adminId(req, res); if (!me) { req.resume(); return; }
     const a = X.apps[req.params.id], p = req.params.platform;
     if (!a || !PLATFORMS[p]) { req.resume(); return res.status(404).json({}); }
     const H = (k) => { try { return decodeURIComponent(String(req.headers[k] || '')); } catch (e) { return ''; } };
-    const b = isFile ? { version: H('x-version'), notes: H('x-notes'), notify: H('x-notify') } : (req.body || {});
+    const b = isFile ? { version: H('x-version'), build: H('x-build'), notes: H('x-notes'), notify: H('x-notify') } : (req.body || {});
     const v = String(b.version || '').trim(), notes = txt(b.notes, 800), mode = ['all', 'installed', 'none'].includes(b.notify) ? b.notify : 'installed';
     if (!okVer(v)) { if (isFile) req.resume(); return res.status(400).json({ error: 'رقم النسخة غير صالح (مثال 1.2.0)' }); }
     if (a.rel[p] && cmpVer(v, a.rel[p].v) < 0 && !b.force) { if (isFile) req.resume(); return res.status(409).json({ error: 'النسخة أقدم من الحالية (' + a.rel[p].v + ')' }); }
-    let o = { v, notes };
+    let o = { v, notes, b: okBuild(b.build) };
     if (isFile) {
       const file = a.id + '-' + p + '-' + v.replace(/[^\w.-]/g, '_') + '-' + rid() + '.' + PLATFORMS[p].ext;
       const ok = (c) => starts(c, PLATFORMS[p].magic);

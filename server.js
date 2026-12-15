@@ -1826,7 +1826,13 @@ app.post('/api/admin/aura-card', (req, res) => { // give one Aura card (chosen c
 app.get('/api/announcements', (req, res) => {
   const now = Date.now();
   res.set('Cache-Control', 'no-cache');
-  res.json({ items: ann.filter((a) => !a.until || a.until > now).slice(-5).reverse() });
+  res.json({ items: ann.filter((a) => (!a.until || a.until > now) && a.target !== 'app').slice(-5).reverse() });
+});
+// notices for the Sunshine Anime desktop app (update / problem / info), published from the admin panel
+app.get('/api/app/announcements', (req, res) => {
+  const now = Date.now();
+  res.set('Cache-Control', 'no-cache');
+  res.json({ items: ann.filter((a) => (!a.until || a.until > now) && (a.target === 'app' || a.target === 'both')).slice(-10).reverse().map((a) => ({ id: a.id, t: a.t, kind: a.kind || 'info', title: a.title, text: a.text, link: a.link || null, until: a.until || null })) });
 });
 app.get('/api/admin/announce', (req, res) => { const me = adminId(req, res); if (!me) return; res.json({ items: ann.slice().reverse() }); });
 app.post('/api/admin/announce', (req, res) => { // a "pub": banner shown to every visitor (e.g. a new pack is coming)
@@ -1836,10 +1842,13 @@ app.post('/api/admin/announce', (req, res) => { // a "pub": banner shown to ever
   if (!title) return res.status(400).json({ error: 'title required' });
   if (b.img && !okImg(b.img)) return res.status(400).json({ error: 'bad image' });
   const days = Math.max(0, Math.min(365, Number(b.days) || 0));
-  const a = { id: rid(), t: Date.now(), title, text, img: b.img || null, until: days ? Date.now() + days * 864e5 : null };
+  const kind = ['info', 'update', 'issue'].includes(b.kind) ? b.kind : 'info';
+  const target = ['site', 'app', 'both'].includes(b.target) ? b.target : 'site';
+  const link = typeof b.link === 'string' && /^https?:\/\/[^\s]{4,300}$/.test(b.link.trim()) ? b.link.trim() : null;
+  const a = { id: rid(), t: Date.now(), title, text, img: b.img || null, kind, target, link, until: days ? Date.now() + days * 864e5 : null };
   ann.push(a); if (ann.length > 50) ann.splice(0, ann.length - 50);
   logEvent(me, 'admin', 'Announcement: ' + title);
-  hookSend({ title: '📢 ' + title, description: text || undefined, color: 0xf47b3a, fields: [hby(me)] });
+  hookSend({ title: (kind === 'update' ? '🆕 ' : kind === 'issue' ? '⚠️ ' : '📢 ') + title, description: text || undefined, color: kind === 'issue' ? 0xe5484d : 0xf47b3a, fields: [hby(me)] });
   persist(); res.json({ ok: true, item: a });
 });
 app.delete('/api/admin/announce/:id', (req, res) => {

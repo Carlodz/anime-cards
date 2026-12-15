@@ -169,8 +169,11 @@ th{color:var(--mut);font-size:.7rem}
 <!-- ANNOUNCEMENTS -->
 <div class="sec" id="s-pb">
   <h2>New announcement</h2>
-  <p class="note">A banner shown at the top of the site for everyone, e.g. “A new pack is coming”.</p>
+  <p class="note">A banner for everyone, on the site and/or in the Sunshine Anime app, e.g. “A new pack is coming”, “Update available” or “We are fixing a problem”.</p>
+  <label>Where to show it</label><select id="pb-target"><option value="both">Site + Sunshine app</option><option value="app">Sunshine app only</option><option value="site">Site only</option></select>
+  <label>Type</label><select id="pb-kind"><option value="info">Info</option><option value="update">Update available</option><option value="issue">Problem / issue</option></select>
   <label>Title</label><input type="text" id="pb-title" maxlength="80" dir="auto">
+  <label>Link (optional, e.g. the download page for an update)</label><input type="text" id="pb-link" maxlength="300" placeholder="https://...">
   <label>Text (optional)</label><textarea id="pb-text" maxlength="300" dir="auto"></textarea>
   <label>Image or pack logo (optional)</label>
   <input type="file" id="pb-img" accept="image/*"><img class="prev" id="pb-prev" alt="">
@@ -365,14 +368,14 @@ $('cd-go').onclick = async () => {
 // ---- announcements ----
 async function loadAnn(){
   const r = await api('GET', '/api/admin/announce'); if(!r.ok) return;
-  $('pb-list').innerHTML = r.j.items.length ? r.j.items.map(a => `<div class="li">${a.img ? `<img src="${esc(a.img)}" alt="">` : ''}<div class="t"><b>${esc(a.title)}</b><div class="muted">${esc(a.text)}</div><div class="muted">${a.until ? 'until ' + fmt(a.until) : 'no end date'}</div></div><button class="btn g s" data-del="${esc(a.id)}">Delete</button></div>`).join('') : 'None.';
+  $('pb-list').innerHTML = r.j.items.length ? r.j.items.map(a => `<div class="li">${a.img ? `<img src="${esc(a.img)}" alt="">` : ''}<div class="t"><b>${esc(a.title)}</b><div class="muted">${esc(a.text)}</div><div class="muted">${({info:'Info',update:'Update',issue:'Problem'})[a.kind||'info']} · ${({site:'Site',app:'App',both:'Site + App'})[a.target||'site']} · ${a.until ? 'until ' + fmt(a.until) : 'no end date'}</div></div><button class="btn g s" data-del="${esc(a.id)}">Delete</button></div>`).join('') : 'None.';
 }
 $('pb-list').onclick = async e => { const id = e.target.dataset.del; if(!id) return; await api('DELETE', '/api/admin/announce/' + id); loadAnn() };
 $('pb-go').onclick = async () => {
   $('pb-go').disabled = true;
-  const r = await api('POST', '/api/admin/announce', { title: $('pb-title').value, text: $('pb-text').value, img: aimg.v || null, days: Number($('pb-days').value) || 0 });
+  const r = await api('POST', '/api/admin/announce', { title: $('pb-title').value, text: $('pb-text').value, img: aimg.v || null, days: Number($('pb-days').value) || 0, kind: $('pb-kind').value, target: $('pb-target').value, link: $('pb-link').value.trim() });
   $('pb-go').disabled = false;
-  if(r.ok){ say('pb-res', true, 'Published.'); $('pb-title').value = $('pb-text').value = ''; $('pb-img').value = ''; $('pb-prev').style.display = 'none'; aimg.v = null; loadAnn() }
+  if(r.ok){ say('pb-res', true, 'Published.'); $('pb-title').value = $('pb-text').value = $('pb-link').value = ''; $('pb-img').value = ''; $('pb-prev').style.display = 'none'; aimg.v = null; loadAnn() }
   else say('pb-res', false, r.j.error || 'Failed.');
 };
 

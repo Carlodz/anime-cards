@@ -355,6 +355,7 @@ html[data-theme="zero"] .libbg,html[data-theme="violet"] .libbg,html[data-theme=
 <a href="#schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Schedule</span></a>
 <a href="#settings" id="nset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Settings</span></a>
 <a href="#trade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.5 2.2 3.5 5.2"/></svg><span>Friends</span></a>
+<a href="/apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg><span>Apps</span></a>
 <a href="#favs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.7A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg><span>My list</span></a>
 <hr>
 <a href="#profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></a>
@@ -771,7 +772,7 @@ function sunshinePrompt(){
  if(!f||document.getElementById('sunm'))return;
  try{sessionStorage.removeItem('sunPrompt')}catch(_){}
  const m=document.createElement('div');m.className='sunm';m.id='sunm';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
- m.innerHTML='<div class="sunp"><img src="/sunshine-logo.png" alt="Sunshine Anime"><h3>Download Sunshine Anime</h3><p>Get the app to watch anime with your friends.</p><p lang="ar" dir="rtl">حمّل تطبيق Sunshine Anime</p><a class="sund" href="https://carlodz.github.io/sunshine/" target="_blank" rel="noopener">Download the app</a><button type="button" class="sunl">Maybe later</button></div>';
+ m.innerHTML='<div class="sunp"><img src="/sunshine-logo.png" alt="Sunshine Anime"><h3>Download Sunshine Anime</h3><p>Get the app to watch anime with your friends.</p><p lang="ar" dir="rtl">حمّل تطبيق Sunshine Anime</p><a class="sund" href="/apps#sunshine-anime">Download the app</a><button type="button" class="sunl">Maybe later</button></div>';
  const x=()=>{m.remove();document.removeEventListener('keydown',k)},k=e=>{if(e.key==='Escape')x()};
  m.addEventListener('click',e=>{if(e.target===m)x()});
  m.querySelector('.sunl').onclick=x;m.querySelector('.sund').addEventListener('click',()=>setTimeout(x,150));

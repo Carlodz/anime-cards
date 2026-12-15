@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تطبيقات Sunshine</title>
+<link rel="icon" href="/favicon.png">
+<style>
+@font-face{font-family:Tajawal;src:url(/fonts/tajawal-arabic-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Tajawal;src:url(/fonts/tajawal-arabic-700-normal.woff2) format('woff2');font-weight:600 700;font-display:swap}
+@font-face{font-family:Tajawal;src:url(/fonts/tajawal-arabic-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
+:root{--bg:#f5f3ff;--panel:#ffffff;--panel2:#efecff;--line:rgba(96,72,200,.13);--tx:#1c1a33;--mu:#77739c;--a1:#7b61ff;--a2:#ff5fa2;--vio:#7b61ff;--ok:#12b886;--bad:#f03e5a;--r:22px}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 Tajawal,system-ui,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(900px 420px at 90% -10%,rgba(123,97,255,.22),transparent 70%),radial-gradient(700px 380px at 0% 0%,rgba(255,95,162,.16),transparent 70%);pointer-events:none;z-index:0}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 16px 60px}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;white-space:nowrap}
+.brand img{width:34px;height:34px;border-radius:10px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;margin-inline:8px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{padding:8px 14px;border-radius:999px;color:var(--mu);font-weight:700;white-space:nowrap;display:flex;gap:7px;align-items:center;transition:.15s}
+.tabs a:hover{color:var(--tx);background:rgba(123,97,255,.08)}
+.tabs a.on{color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2))}
+.tabs svg{width:17px;height:17px}
+.me{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.me img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}
+.me b{font-size:14px}
+.btn{border:0;border-radius:999px;box-shadow:0 8px 20px -8px rgba(123,97,255,.7);padding:10px 18px;font-weight:700;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s;min-height:42px}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.g{box-shadow:none;color:var(--tx);background:var(--panel2);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;min-height:34px;font-size:13px;border-radius:10px}
+.btn.bad{box-shadow:none;background:rgba(255,93,108,.14);color:var(--bad);border:1px solid rgba(255,93,108,.35)}
+.btn svg{width:18px;height:18px}
+:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
+h1{font-weight:800;font-size:32px;margin:26px 0 4px;line-height:1.2}
+h2{font-size:20px;margin:30px 0 12px}
+.sub{color:var(--mu);margin:0 0 20px}
+.empty{color:var(--mu);text-align:center;padding:40px 10px;border:1px dashed var(--line);border-radius:var(--r)}
+/* store grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{position:relative;box-shadow:0 6px 22px -14px rgba(96,72,200,.35);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:.18s}
+.card:hover{transform:translateY(-4px);border-color:rgba(123,97,255,.55);box-shadow:0 18px 40px -18px rgba(123,97,255,.55)}
+.card .cv{height:110px;background:linear-gradient(135deg,#7b61ff,#ff5fa2) center/cover}
+.card .bd{padding:0 16px 16px;margin-top:-30px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ico{width:62px;height:62px;border-radius:16px;background:linear-gradient(135deg,var(--vio),var(--a2)) center/cover;border:3px solid var(--panel);display:grid;place-items:center;font-weight:800;font-size:26px;flex:none;overflow:hidden}
+.ico img{width:100%;height:100%;object-fit:cover}
+.card h3{margin:2px 0 0;font-size:18px}
+.card p{margin:0;color:var(--mu);font-size:13px;min-height:20px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px;align-items:center}
+.chip{display:inline-flex;gap:5px;align-items:center;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(123,97,255,.09);color:var(--tx)}
+.chip svg{width:13px;height:13px}
+.chip.up{background:rgba(56,214,160,.15);color:var(--ok)}
+.chip.st{color:#e08a00}
+.fav{position:absolute;top:10px;inset-inline-start:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.85);backdrop-filter:blur(6px);display:grid;place-items:center;color:#9a95c4;box-shadow:0 4px 14px rgba(96,72,200,.2);transition:.15s;z-index:2}
+.fav:hover{transform:scale(1.1)}
+.fav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.fav.on{color:var(--a2)}.fav.on svg{fill:currentColor}
+/* detail */
+.hero{position:relative;border-radius:22px;overflow:hidden;margin-top:18px;border:1px solid var(--line);background:var(--panel)}
+.hero .cv{height:220px;background:linear-gradient(135deg,#7b61ff,#ff5fa2) center/cover}
+.hero .cv::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--panel) 2%,transparent 60%)}
+.hero .row{position:relative;margin-top:-56px;padding:0 24px 22px;display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.hero .ico{width:96px;height:96px;border-radius:24px;font-size:40px;border-width:4px}
+.hero .t{flex:1;min-width:200px}
+.hero h1{margin:0}
+.hero .t p{margin:2px 0 0;color:var(--mu)}
+.back{display:inline-flex;gap:6px;align-items:center;color:var(--mu);font-weight:700;margin-top:18px}
+.back:hover{color:var(--tx)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}.hero .cv{height:150px}.hero .row{padding:0 16px 18px}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.box h3{margin:0 0 10px;font-size:17px}
+.plat{display:flex;flex-direction:column;gap:10px}
+.plat .h{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.plat .h svg{width:26px;height:26px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px;color:var(--mu)}
+.kv b{color:var(--tx);font-weight:700;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.notes{white-space:pre-wrap;font-size:13.5px;color:var(--tx);background:rgba(123,97,255,.06);border-radius:10px;padding:10px 12px}
+.alert{border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:700}
+.alert.up{background:rgba(255,170,0,.12);color:#b36b00;border:1px solid rgba(255,200,87,.35)}
+.alert.ok{background:rgba(56,214,160,.1);color:var(--ok);border:1px solid rgba(56,214,160,.3)}
+.seg{display:inline-flex;background:var(--panel2);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px;border:1px solid var(--line)}
+.seg button{border:0;background:none;border-radius:9px;padding:7px 16px;font-weight:700;color:var(--mu);display:flex;gap:7px;align-items:center}
+.seg button.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}
+.seg svg{width:16px;height:16px}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:10px}
+ol.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;background:rgba(123,97,255,.06);border-radius:12px;padding:11px 14px}
+ol.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--vio),var(--a2));display:grid;place-items:center;font-weight:800;font-size:13px}
+.people{display:flex;flex-wrap:wrap;gap:10px}
+.pp{display:flex;align-items:center;gap:9px;background:rgba(123,97,255,.08);border-radius:999px;padding:4px 14px 4px 5px;font-size:13px}
+.pp img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+.pp small{color:var(--mu)}
+/* comments */
+.stars{display:inline-flex;direction:ltr;gap:2px}
+.stars button{border:0;background:none;padding:0 1px;color:#cfcae8;font-size:24px;line-height:1}
+.stars button.on{color:#ffb020}
+.stars.ro button{font-size:14px;cursor:default}
+textarea,input[type=text],input[type=url],input[type=password],select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:80px;resize:vertical}
+textarea:focus,input:focus,select:focus{border-color:var(--vio);outline:0}
+.cm{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.cm img{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none}
+.cm .b{flex:1;min-width:0}
+.cm .b p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm small{color:var(--mu)}
+.cm .x{border:0;background:none;color:var(--mu);font-size:13px}
+.cm .x:hover{color:var(--bad)}
+/* friends */
+.fr{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.fr .h{display:flex;align-items:center;gap:10px;font-weight:800;margin-bottom:10px}
+.fr .h img{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.fr .ap{display:flex;flex-wrap:wrap;gap:8px}
+.fr .ap a{display:flex;align-items:center;gap:8px;background:rgba(123,97,255,.08);border-radius:12px;padding:6px 12px 6px 8px;font-size:13px}
+.fr .ap .ico{width:28px;height:28px;border-radius:8px;font-size:13px;border:0}
+/* admin */
+details.ad{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px}
+details.ad>summary{padding:14px 18px;cursor:pointer;font-weight:800;display:flex;gap:10px;align-items:center;list-style:none}
+details.ad>summary::-webkit-details-marker{display:none}
+details.ad>summary::after{content:"▾";margin-inline-start:auto;color:var(--mu)}
+details.ad[open]>summary::after{content:"▴"}
+.ad .in{padding:4px 18px 18px;display:grid;gap:14px}
+.f{display:grid;gap:5px}.f label{font-size:13px;color:var(--mu);font-weight:700}
+.f .h{font-size:12px;color:var(--mu)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+.imgs{display:grid;grid-template-columns:120px 1fr;gap:12px}
+.slot{border:2px dashed var(--line);border-radius:14px;display:grid;place-items:center;color:var(--mu);font-size:12px;text-align:center;cursor:pointer;background:center/cover no-repeat;min-height:120px;position:relative;overflow:hidden;transition:.15s}
+.slot:hover{border-color:var(--vio);color:var(--tx)}
+.slot span{background:rgba(255,255,255,.85);padding:2px 8px;border-radius:8px}
+.rel{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;background:rgba(123,97,255,.03)}
+.rel h4{margin:0;display:flex;gap:8px;align-items:center}
+.rel h4 svg{width:20px;height:20px}
+.prog{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;display:none}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a1),var(--a2));transition:width .15s}
+.stat{display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:700}
+.chk input{width:18px;height:18px;accent-color:var(--a2)}
+#toast{position:fixed;bottom:22px;inset-inline:0;display:flex;justify-content:center;z-index:99;pointer-events:none}
+#toast div{background:#fff;border:1px solid var(--line);padding:11px 20px;border-radius:12px;font-weight:700;box-shadow:0 10px 30px rgba(60,40,150,.25);animation:ti .2s}
+#toast .e{border-color:var(--bad);color:var(--bad)}
+@keyframes ti{from{opacity:0;transform:translateY(10px)}}
+.modal{position:fixed;inset:0;background:rgba(40,30,90,.45);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:50;padding:16px}
+.modal form{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px;width:min(380px,100%);display:grid;gap:12px}
+.modal h2{margin:0}
+.skel{height:280px;border-radius:var(--r);background:linear-gradient(100deg,var(--panel) 30%,var(--panel2) 50%,var(--panel) 70%) 0 0/200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media(max-width:640px){.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}.top .in{gap:10px}.me{margin-inline-start:auto}.brand{font-size:16px}h1{font-size:25px}.wrap{padding-bottom:96px}.tabs{position:fixed;inset-inline:0;bottom:0;margin:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:0;overflow:visible}.tabs a{flex-direction:column;gap:2px;font-size:11px;padding:6px 12px;border-radius:16px}.tabs svg{width:22px!important;height:22px!important}.tabs a>span{width:22px!important}#toast{bottom:88px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="/"><img src="/sunshine-logo.png" alt=""><span>Sunshine</span></a>
+  <nav class="tabs" id="tabs" aria-label="التنقل"></nav>
+  <div class="me" id="me"></div>
+</div></header>
+<div class="wrap" id="view" aria-live="polite"></div>
+<div id="toast"></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U=n=>'<bdi>'+E(n)+'</bdi>';
+const MON=['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const IC={
+ android:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18c0 .55.45 1 1 1h1v3.5a1.5 1.5 0 0 0 3 0V19h2v3.5a1.5 1.5 0 0 0 3 0V19h1c.55 0 1-.45 1-1V8H6v10zM3.5 8A1.5 1.5 0 0 0 2 9.5v7a1.5 1.5 0 0 0 3 0v-7A1.5 1.5 0 0 0 3.5 8zm17 0A1.5 1.5 0 0 0 19 9.5v7a1.5 1.5 0 0 0 3 0v-7A1.5 1.5 0 0 0 20.5 8zM15.53 2.16l1.3-1.3a.5.5 0 0 0-.71-.71l-1.48 1.48A5.9 5.9 0 0 0 12 1c-.96 0-1.86.23-2.66.63L7.85.15a.5.5 0 0 0-.7.71l1.3 1.3C6.97 3.2 6 4.97 6 7h12c0-2.03-.97-3.8-2.47-4.84zM10 5H9V4h1v1zm5 0h-1V4h1v1z"/></svg>',
+ windows:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.5v7H3zM11.5 4.35 21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.35z"/></svg>',
+ store:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+ heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.7A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>',
+ users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.5 2.2 3.5 5.2"/></svg>',
+ shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
+ dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 18l-6.4 3.6L7 14.5 1.7 9.5l7.2-.9z"/></svg>',
+ back:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg>'
+};
+const PL={android:'Android',windows:'Windows'};
+const FEXT={android:'.apk',windows:'.exe'};
+let ME=null,APPS=[],route='';
+
+async function api(url,o={}){
+  const init={credentials:'same-origin',method:o.method||'GET',headers:{}};
+  if(o.body!==undefined){init.headers['Content-Type']='application/json';init.body=JSON.stringify(o.body)}
+  const r=await fetch(url,init);let j={};try{j=await r.json()}catch{}
+  if(!r.ok){const e=new Error(j.error||'صرا مشكل، عاود جرّب');e.status=r.status;throw e}
+  return j;
+}
+function toast(m,bad){const t=$('#toast');t.innerHTML='<div class="'+(bad?'e':'')+'">'+E(m)+'</div>';clearTimeout(toast.t);toast.t=setTimeout(()=>t.innerHTML='',3200)}
+const fmtSize=n=>!n?'':n>=1073741824?(n/1073741824).toFixed(2)+' GB':n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const fmtDate=t=>{if(!t)return'';const d=new Date(t);return '<span dir="rtl">'+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()+'</span>'};
+const iconHtml=a=>`<div class="ico">${a.icon?`<img src="${E(a.icon)}" alt="" loading="lazy">`:E((a.name||'?').trim().charAt(0).toUpperCase())}</div>`;
+const starsRo=n=>`<span class="stars ro" aria-label="${n} من 5">${[1,2,3,4,5].map(i=>`<button class="${i<=Math.round(n)?'on':''}" tabindex="-1">★</button>`).join('')}</span>`;
+function needLogin(){
+  if(ME)return false;
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<form><h2>تسجيل الدخول</h2><p class="sub" style="margin:0">بنفس حساب موقع البطاقات.</p><input type="text" name="u" placeholder="اسم المستخدم" autocomplete="username" required><input type="password" name="p" placeholder="كلمة السر" autocomplete="current-password" required><p id="le" style="color:var(--bad);margin:0;min-height:20px"></p><button class="btn" type="submit">دخول</button><button class="btn g" type="button" id="lc">إلغاء</button><a href="/" style="text-align:center;color:var(--mu);font-size:13px">ما عندكش حساب؟ سجّل من الموقع الرئيسي</a></form>`;
+  document.body.appendChild(m);$('input',m).focus();
+  $('#lc',m).onclick=()=>m.remove();
+  m.onclick=e=>{if(e.target===m)m.remove()};
+  $('form',m).onsubmit=async e=>{e.preventDefault();const f=e.target;
+    try{await api('/auth/loginpw',{method:'POST',body:{username:f.u.value,password:f.p.value}});m.remove();await boot()}
+    catch(x){$('#le',m).textContent=x.status===401?'الاسم أو كلمة السر غالطين':x.status===429?'محاولات كثيرة، استنى شوية':x.message}};
+  return true;
+}
+
+/* ---------- chrome ---------- */
+function drawChrome(){
+  const T=[['','store','المتجر'],['fav','heart','مفضلتي'],['friends','users','الأصدقاء']];
+  if(ME&&ME.admin)T.push(['admin','shield','لوحة الأدمن']);
+  $('#tabs').innerHTML=T.map(([h,i,l])=>`<a href="#${h}" class="${route===h?'on':''}"><span style="display:flex;width:17px">${IC[i].replace('<svg','<svg style="width:17px;height:17px;'+(i==='heart'?'fill:none;stroke:currentColor;stroke-width:2':'')+'"')}</span>${l}</a>`).join('');
+  $('#me').innerHTML=ME?`<img src="${E(ME.pic)}" alt=""><b>${U(ME.username)}</b>`:`<button class="btn sm" id="li">دخول</button>`;
+  const li=$('#li');if(li)li.onclick=needLogin;
+}
+
+/* ---------- store ---------- */
+function cardHtml(a){
+  const rel=Object.entries(a.rel);
+  const upd=rel.some(([,r])=>r.update);
+  return `<article class="card"><button class="fav ${a.fav?'on':''}" data-fav="${E(a.id)}" aria-label="مفضلة" aria-pressed="${a.fav}">${IC.heart}</button>
+  <a href="#${E(a.id)}" style="display:flex;flex-direction:column;flex:1">
+  <div class="cv" ${a.cover?`style="background-image:url('${E(a.cover)}')"`:''}></div>
+  <div class="bd">${iconHtml(a)}<h3>${E(a.name)}${a.hidden?' <span class="chip">مخفي</span>':''}</h3><p>${E(a.tag)}</p>
+  <div class="meta">${rel.map(([p,r])=>`<span class="chip">${IC[p].replace('<svg','<svg ')}${r.v}</span>`).join('')}
+   ${a.rating.n?`<span class="chip st">${IC.star}${a.rating.avg}</span>`:''}${a.comments?`<span class="chip">💬 ${a.comments}</span>`:''}
+   ${upd?'<span class="chip up">تحديث متوفر</span>':''}</div></div></a></article>`;
+}
+function bindFav(root){
+  $$('[data-fav]',root).forEach(b=>b.onclick=async e=>{e.preventDefault();e.stopPropagation();
+    if(needLogin())return;const on=!b.classList.contains('on');
+    try{await api('/api/apps/'+b.dataset.fav+'/fav',{method:'POST',body:{on}});b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+      const a=APPS.find(x=>x.id===b.dataset.fav);if(a)a.fav=on;if(route==='fav'&&!on)b.closest('.card').remove()}catch(x){toast(x.message,1)}});
+}
+function viewStore(){
+  $('#view').innerHTML=`<h1>تطبيقات Sunshine</h1><p class="sub">حمّل التطبيقات، زيد اللي يعجبك للمفضلة، وشوف شنو يستعملو صحابك.</p>`+
+   (APPS.length?`<div class="grid">${APPS.map(cardHtml).join('')}</div>`:'<div class="empty">ما كاين حتى تطبيق دابا. ارجع شوية.</div>');
+  bindFav($('#view'));
+}
+function viewFav(){
+  const L=APPS.filter(a=>a.fav);
+  $('#view').innerHTML=`<h1>مفضلتي</h1><p class="sub">التطبيقات اللي زدتها للمفضلة — توصلك إشعارات كي يطلع لها تحديث.</p>`+
+   (!ME?'<div class="empty">ادخل لحسابك باش تشوف مفضلتك.<br><br><button class="btn" id="ll">تسجيل الدخول</button></div>':L.length?`<div class="grid">${L.map(cardHtml).join('')}</div>`:'<div class="empty">المفضلة فارغة. اضغط على ♥ فـ أي تطبيق.</div>');
+  const b=$('#ll');if(b)b.onclick=needLogin;bindFav($('#view'));
+}
+async function viewFriends(){
+  $('#view').innerHTML='<h1>الأصدقاء</h1><p class="sub">شنو يستعملو ويفضّلو صحابك من التطبيقات.</p><div id="fl"><div class="skel"></div></div>';
+  if(!ME){$('#fl').innerHTML='<div class="empty">ادخل لحسابك باش تشوف صحابك.<br><br><button class="btn" id="ll">تسجيل الدخول</button></div>';$('#ll').onclick=needLogin;return}
+  try{const d=await api('/api/apps/friends');
+    $('#fl').innerHTML=d.friends.length?d.friends.map(f=>`<div class="fr"><div class="h"><img src="${E(f.pic)}" alt=""><span>${U(f.username)}</span></div>
+      ${f.apps.length?`<div class="ap">${f.apps.map(a=>`<a href="#${E(a.id)}">${iconHtml(a)}<span>${E(a.name)}</span>${a.v?`<small class="chip">${E(a.v)}</small>`:''}${a.fav?'<span style="color:var(--a2)">♥</span>':''}</a>`).join('')}</div>`:'<small style="color:var(--mu)">ما ثبّت حتى تطبيق بعد.</small>'}</div>`).join('')
+     :'<div class="empty">ما عندكش أصدقاء بعد. تابع لاعبين من الموقع الرئيسي، وكي تتابعو بعضكم تولّيو أصدقاء.</div>';
+  }catch(x){$('#fl').innerHTML='<div class="empty">'+E(x.message)+'</div>'}
+}
+
+/* ---------- detail ---------- */
+async function viewApp(id){
+  $('#view').innerHTML='<a class="back" href="#">'+IC.back+' كل التطبيقات</a><div class="skel" style="margin-top:18px"></div>';
+  let a;try{a=await api('/api/apps/'+encodeURIComponent(id))}catch{$('#view').innerHTML='<a class="back" href="#">'+IC.back+' كل التطبيقات</a><div class="empty" style="margin-top:18px">التطبيق غير موجود.</div>';return}
+  const plats=Object.keys(a.rel);let tab=plats.includes(/android/i.test(navigator.userAgent)?'android':'windows')?(/android/i.test(navigator.userAgent)?'android':'windows'):(plats[0]||'android');
+  const draw=()=>{
+   $('#view').innerHTML=`<a class="back" href="#">${IC.back} كل التطبيقات</a>
+   <section class="hero"><div class="cv" ${a.cover?`style="background-image:url('${E(a.cover)}')"`:''}></div>
+    <div class="row">${iconHtml(a)}<div class="t"><h1>${E(a.name)}</h1><p>${E(a.tag)}</p><div class="meta" style="padding:6px 0 0">${a.rating.n?`<span class="chip st">${IC.star}${a.rating.avg} <small>(${a.rating.n})</small></span>`:''}<span class="chip">♥ ${a.favs}</span><span class="chip">💬 ${a.comments}</span></div></div>
+    <button class="btn ${a.fav?'':'g'}" id="fv">${a.fav?'♥ فـ المفضلة':'♡ زيد للمفضلة'}</button></div></section>
+   ${a.desc?`<div class="box" style="margin-top:16px"><p style="margin:0;white-space:pre-wrap">${E(a.desc)}</p></div>`:''}
+   <h2>التحميل</h2>
+   ${plats.length?`<div class="cols">${plats.map(p=>{const r=a.rel[p];return `<div class="box plat"><div class="h">${IC[p]} ${PL[p]} <span class="chip" style="margin-inline-start:auto">v${E(r.v)}</span></div>
+     ${r.update?`<div class="alert up">عندك نسخة قديمة (${E(r.mine)}) — فـ نسخة جديدة ${E(r.v)}</div>`:r.mine?`<div class="alert ok">نسختك: ${E(r.mine)} ✓ محدّثة</div>`:''}
+     <div class="kv"><span>تاريخ النشر</span><b style="direction:rtl">${fmtDate(r.t)}</b>${r.size?`<span>الحجم</span><b>${fmtSize(r.size)}</b>`:''}<span>التحميلات</span><b>${r.dl}</b>${r.sha?`<span>SHA-256</span><b style="font-size:11px">${E(r.sha.slice(0,24))}…</b>`:''}</div>
+     ${r.notes?`<div class="notes">${E(r.notes)}</div>`:''}
+     <a class="btn" href="/dl/app/${E(a.id)}/${p}" download>${IC.dl} تحميل ${PL[p]} ${FEXT[p]}</a></div>`}).join('')}</div>`:'<div class="empty">ما كاين ملف للتحميل دابا.</div>'}
+   <h2>طريقة التثبيت</h2><div class="box"><div class="seg" role="tablist">${['android','windows'].map(p=>`<button role="tab" data-t="${p}" class="${tab===p?'on':''}">${IC[p]} ${PL[p]}</button>`).join('')}</div>
+    <ol class="steps">${a.steps[tab].map(s=>`<li><span>${E(s)}</span></li>`).join('')}</ol></div>
+   <h2>الأصدقاء</h2>${a.friends.length?`<div class="people">${a.friends.map(f=>`<div class="pp"><img src="${E(f.pic)}" alt=""><span>${U(f.username)}</span>${f.v?`<small>v${E(f.v)}</small>`:''}${f.fav?'<span style="color:var(--a2)">♥</span>':''}</div>`).join('')}</div>`:`<div class="empty" style="padding:22px">${ME?'ما حتى واحد من صحابك يستعمل هاد التطبيق بعد.':'ادخل لحسابك باش تشوف صحابك اللي يستعملوه.'}</div>`}
+   <h2>التعليقات والتقييم</h2><div class="box">
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><b>تقييمك:</b><span class="stars" id="rs">${[1,2,3,4,5].map(i=>`<button data-s="${i}" class="${i<=a.myStars?'on':''}" aria-label="${i} نجوم">★</button>`).join('')}</span></div>
+    <textarea id="ct" maxlength="500" placeholder="اكتب تعليقك…"></textarea>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" id="cs">نشر التعليق</button></div>
+    <div id="cl">${a.cm.length?a.cm.map(c=>`<div class="cm"><img src="${E(c.user.pic)}" alt=""><div class="b"><b>${U(c.user.username)}</b> ${c.stars?starsRo(c.stars):''} <small>${fmtDate(c.t)}</small><p>${E(c.text)}</p></div>${c.can?`<button class="x" data-d="${E(c.id)}">حذف</button>`:''}</div>`).join(''):'<p class="sub" style="text-align:center;margin:18px 0 4px">كن أول من يعلّق.</p>'}</div></div>
+   ${a.hist.length?`<h2>سجل النسخ</h2><div class="box">${a.hist.map(h=>`<div class="cm" style="padding:8px 0"><div class="b"><b>${PL[h.p]} · v${E(h.v)}</b> <small>${fmtDate(h.t)}</small>${h.notes?`<p style="color:var(--mu);font-size:13px">${E(h.notes)}</p>`:''}</div></div>`).join('')}</div>`:''}`;
+   $('#fv').onclick=async()=>{if(needLogin())return;try{await api('/api/apps/'+a.id+'/fav',{method:'POST',body:{on:!a.fav}});a.fav=!a.fav;a.favs+=a.fav?1:-1;draw()}catch(x){toast(x.message,1)}};
+   $$('.seg button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
+   $$('#rs button').forEach(b=>b.onclick=async()=>{if(needLogin())return;try{await api('/api/apps/'+a.id+'/comment',{method:'POST',body:{stars:+b.dataset.s}});toast('شكرا على تقييمك ★');viewApp(id)}catch(x){toast(x.message,1)}});
+   $('#cs').onclick=async()=>{if(needLogin())return;const t=$('#ct').value.trim();if(!t)return toast('اكتب تعليق',1);try{await api('/api/apps/'+a.id+'/comment',{method:'POST',body:{text:t}});viewApp(id)}catch(x){toast(x.message,1)}};
+   $$('[data-d]').forEach(b=>b.onclick=async()=>{if(!confirm('نمسح هاد التعليق؟'))return;try{await api('/api/apps/'+a.id+'/comment/'+b.dataset.d,{method:'DELETE'});viewApp(id)}catch(x){toast(x.message,1)}});
+  };
+  draw();
+}
+
+/* ---------- admin ---------- */
+function upload(url,file,headers,onp){
+  return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('PUT',url);x.withCredentials=true;
+    Object.entries(headers||{}).forEach(([k,v])=>x.setRequestHeader(k,v));
+    x.setRequestHeader('Content-Type','application/octet-stream');
+    x.upload.onprogress=e=>e.lengthComputable&&onp&&onp(e.loaded/e.total);
+    x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch{}x.status<300?ok(j):no(new Error(j.error||'فشل الرفع ('+x.status+')'))};
+    x.onerror=()=>no(new Error('انقطع الاتصال أثناء الرفع'));
+    x.send(file)});
+}
+async function viewAdmin(open){
+  if(!ME||!ME.admin){$('#view').innerHTML='<div class="empty" style="margin-top:30px">هاد الصفحة للأدمن فقط.</div>';return}
+  $('#view').innerHTML='<h1>لوحة الأدمن</h1><p class="sub">أضف تطبيقات، ارفع ملفات APK / EXE مع صورتين (أيقونة + غلاف)، وانشر الإصدارات. المستخدمين اللي نسختهم قديمة يوصلهم إشعار تلقائياً.</p><div class="skel"></div>';
+  let d;try{d=await api('/api/admin/apps')}catch(x){$('#view').innerHTML='<div class="empty">'+E(x.message)+'</div>';return}
+  const form=(a)=>{
+    const st=a.steps||{};
+    const rel=p=>{const r=(a.relFull||{})[p];return `<div class="rel" data-p="${p}"><h4>${IC[p]} ${PL[p]} ${r?`<span class="chip">الحالية v${E(r.v)}</span><span class="chip">${r.dl} تحميل</span>`:'<span class="chip">ما كاين ملف</span>'}</h4>
+      <div class="two"><div class="f"><label>رقم النسخة</label><input type="text" data-k="v" dir="ltr" placeholder="1.0.1" value=""></div>
+      <div class="f"><label>إشعار المستخدمين</label><select data-k="notify"><option value="installed">اللي نسختهم أقدم + المفضلة</option><option value="all">الجميع</option><option value="none">بدون إشعار</option></select></div></div>
+      <div class="f"><label>شنو الجديد</label><textarea data-k="notes" maxlength="800" placeholder="- إصلاح مشاكل&#10;- ميزات جديدة"></textarea></div>
+      <div class="f"><label>الملف (${FEXT[p]}) — حتى ${d.maxMB} MB</label><input type="file" data-k="file" accept="${FEXT[p]}"><span class="h">أو الصق رابط مباشر (https) إذا الملف كبير أو فـ Drive/GitHub:</span><input type="url" data-k="url" dir="ltr" placeholder="https://…"></div>
+      <div class="prog"><i></i></div><button class="btn" data-pub>نشر النسخة ${IC.dl.replace('<svg','<svg style="transform:rotate(180deg)"')}</button></div>`};
+    return `<div class="in"><div class="two"><div class="f"><label>اسم التطبيق</label><input type="text" data-k="name" maxlength="60" value="${E(a.name||'')}"></div><div class="f"><label>وصف قصير</label><input type="text" data-k="tag" maxlength="90" value="${E(a.tag||'')}"></div></div>
+     <div class="f"><label>الوصف</label><textarea data-k="desc" maxlength="1500">${E(a.desc||'')}</textarea></div>
+     <div class="two"><div class="f"><label>خطوات التثبيت — Android (خطوة فـ كل سطر)</label><textarea data-k="sa" style="min-height:130px">${E((st.android||[]).join('\n'))}</textarea></div>
+     <div class="f"><label>خطوات التثبيت — Windows</label><textarea data-k="sw" style="min-height:130px">${E((st.windows||[]).join('\n'))}</textarea></div></div>
+     <span class="h" style="margin-top:-8px">إذا خليتها فارغة تتحط الخطوات الافتراضية.</span>
+     <label class="chk"><input type="checkbox" data-k="hidden" ${a.hidden?'checked':''}> إخفاء التطبيق (ما يبانش غير للأدمن)</label>
+     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-save>${a.id?'حفظ التغييرات':'إنشاء التطبيق'}</button>${a.id?'<button class="btn bad" data-del>حذف التطبيق</button>':''}</div>
+     ${a.id?`<div class="imgs"><div class="slot" data-img="icon" style="${a.icon?`background-image:url('${E(a.icon)}')`:''}" tabindex="0" role="button"><span>الأيقونة<br>(صورة 1)</span></div>
+       <div class="slot" data-img="cover" style="${a.cover?`background-image:url('${E(a.cover)}')`:''}" tabindex="0" role="button"><span>الغلاف العريض (صورة 2)</span></div></div><input type="file" id="imgf" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+      <div class="cols">${rel('android')}${rel('windows')}</div>
+      <div class="stat">${Object.keys(a.builds||{}).length?'<b>نسخ المستخدمين:</b>'+Object.entries(a.builds).map(([k,n])=>`<span class="chip">${E(k)} · ${n}</span>`).join(''):'<span class="chip">ما كاين حتى مستخدم بلّغ بنسختو بعد</span>'}</div>`:'<span class="h">بعد الحفظ تقدر ترفع الصورتين وملفات APK / EXE.</span>'}</div>`};
+  $('#view').innerHTML=`<h1>لوحة الأدمن</h1><p class="sub">${d.apps.length} تطبيق · ${d.users} مستخدم مسجّل. الملفات كتتخزن فـ: <code dir="ltr">${E(d.dir)}</code></p>
+   <div style="margin:0 0 14px"><button class="btn" id="nw">+ تطبيق جديد</button></div>
+   ${[{name:'',_new:1}].concat(d.apps).map(a=>a._new?`<details class="ad" id="newapp" style="display:none"><summary>تطبيق جديد</summary>${form({})}</details>`:`<details class="ad" data-id="${E(a.id)}" ${open===a.id?'open':''}><summary>${iconHtml(a).replace('class="ico"','class="ico" style="width:36px;height:36px;font-size:16px;border-width:2px"')} ${E(a.name)} ${a.hidden?'<span class="chip">مخفي</span>':''}${Object.entries(a.rel).map(([p,r])=>`<span class="chip">${p} ${r.v}</span>`).join('')}</summary>${form(a)}</details>`).join('')}`;
+  $('#nw').onclick=()=>{const n=$('#newapp');n.style.display='';n.open=true;n.scrollIntoView({behavior:'smooth'})};
+  $$('details.ad').forEach(box=>{
+    const id=box.dataset.id,g=k=>$('[data-k="'+k+'"]',box);
+    const sv=$('[data-save]',box);
+    sv.onclick=async()=>{try{const lines=s=>g(s).value.split('\n').map(x=>x.trim()).filter(Boolean);
+      const r=await api('/api/admin/apps',{method:'POST',body:{id,name:g('name').value,tag:g('tag').value,desc:g('desc').value,hidden:g('hidden').checked,steps:{android:lines('sa'),windows:lines('sw')}}});
+      toast('تم الحفظ ✓');viewAdmin(r.id)}catch(x){toast(x.message,1)}};
+    const del=$('[data-del]',box);if(del)del.onclick=async()=>{if(!confirm('نمسح التطبيق مع الملفات والتعليقات؟ ما ترجعش.'))return;try{await api('/api/admin/apps/'+id,{method:'DELETE'});toast('تمسح');viewAdmin()}catch(x){toast(x.message,1)}};
+    if(!id)return;
+    const inp=$('#imgf',box);let kind;
+    $$('.slot',box).forEach(s=>{const go=()=>{kind=s.dataset.img;inp.value='';inp.click()};s.onclick=go;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+    inp.onchange=async()=>{const f=inp.files[0];if(!f)return;if(f.size>8*1048576)return toast('الصورة أكبر من 8MB',1);
+      try{toast('جاري رفع الصورة…');const r=await upload('/api/admin/apps/'+id+'/img/'+kind,f);toast('تم رفع الصورة ✓');viewAdmin(id)}catch(x){toast(x.message,1)}};
+    $$('.rel',box).forEach(rb=>{const p=rb.dataset.p,k=n=>$('[data-k="'+n+'"]',rb),pb=$('[data-pub]',rb),bar=$('.prog',rb);
+      pb.onclick=async()=>{const v=k('v').value.trim(),f=k('file').files[0],url=k('url').value.trim();
+        if(!v)return toast('كتب رقم النسخة',1);if(!f&&!url)return toast('اختر ملف أو حط رابط',1);
+        if(f&&f.size>d.maxMB*1048576)return toast('الملف أكبر من '+d.maxMB+'MB — استعمل رابط',1);
+        pb.disabled=true;
+        try{let r;
+          if(f){bar.style.display='block';r=await upload('/api/admin/apps/'+id+'/release/'+p,f,{'X-Version':encodeURIComponent(v),'X-Notes':encodeURIComponent(k('notes').value),'X-Notify':k('notify').value},x=>{$('i',bar).style.width=Math.round(x*100)+'%'})}
+          else r=await api('/api/admin/apps/'+id+'/release/'+p,{method:'POST',body:{version:v,notes:k('notes').value,url,notify:k('notify').value}});
+          toast('تم النشر ✓ — إشعارات مبعوثة: '+r.notified);viewAdmin(id)}
+        catch(x){toast(x.message,1);pb.disabled=false;bar.style.display='none'}}});
+  });
+}
+
+/* ---------- router ---------- */
+async function loadApps(){const d=await api('/api/apps');ME=d.me;APPS=d.apps}
+async function go(){
+  route=decodeURIComponent(location.hash.slice(1)).replace(/^\/+/,'');
+  const sec=['','fav','friends','admin'].includes(route)?route:null;
+  drawChrome();
+  if(sec===null){drawChrome();return viewApp(route)}
+  window.scrollTo(0,0);
+  if(sec==='')return viewStore();if(sec==='fav')return viewFav();if(sec==='friends')return viewFriends();if(sec==='admin')return viewAdmin();
+}
+async function boot(){
+  try{await loadApps()}catch(x){$('#view').innerHTML='<div class="empty" style="margin-top:30px">'+E(x.message)+'</div>';return}
+  go();
+}
+addEventListener('hashchange',async()=>{if(!['friends'].includes(route))try{await loadApps()}catch{}go()});
+$('#view').innerHTML='<h1>&nbsp;</h1><div class="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
+boot();
+</script>
+</body>
+</html>

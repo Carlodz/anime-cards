@@ -1612,7 +1612,7 @@ const txt = (x, n) => (typeof x === 'string' ? x.trim().slice(0, n) : '');
 const HOOK_RX = /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/;
 const hookUrl = () => { const u = process.env.DISCORD_WEBHOOK_URL || (shop.cfg && shop.cfg.webhook) || ''; return HOOK_RX.test(u) ? u : ''; };
 async function hookPost(url, embed, who) {
-  const body = JSON.stringify({ username: (who && who.username) || 'WAYANIME', ...(who && who.avatar_url ? { avatar_url: who.avatar_url } : {}), allowed_mentions: { parse: [] }, embeds: [Object.assign({ timestamp: new Date().toISOString(), footer: { text: 'WAYANIME' } }, embed)] });
+  const body = JSON.stringify({ username: (who && who.username) || 'Sunshine', ...(who && who.avatar_url ? { avatar_url: who.avatar_url } : {}), allowed_mentions: { parse: [] }, embeds: [Object.assign({ timestamp: new Date().toISOString(), footer: { text: 'Sunshine' } }, embed)] });
   for (let i = 0; i < 2; i++) {
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
     if (r.status === 429) { const j = await r.json().catch(() => ({})); await new Promise((ok) => setTimeout(ok, Math.min(5000, (Number(j.retry_after) || 1) * 1000))); continue; }
@@ -1654,7 +1654,7 @@ app.post('/api/tips', (req, res) => {
   const url = tipsUrl(); if (!url) return res.status(503).json({ error: 'tips are not set up yet' });
   tipLast.set(id, now);
   const name = hcut(db[id].user.username || db[id].user.name || 'player', 80), icon = avatarAbs(req, id);
-  hookSend({ title: 'Tips', description: hcut(text, 500), color: 0xff8a3d, author: Object.assign({ name: '@' + name }, icon ? { icon_url: icon } : {}), thumbnail: icon ? { url: icon } : undefined, footer: { text: 'from Tips · WAYANIME' } }, Object.assign({ username: 'Tips' }, icon ? { avatar_url: icon } : {}), url);
+  hookSend({ title: 'Tips', description: hcut(text, 500), color: 0xff8a3d, author: Object.assign({ name: '@' + name }, icon ? { icon_url: icon } : {}), thumbnail: icon ? { url: icon } : undefined, footer: { text: 'from Tips · Sunshine' } }, Object.assign({ username: 'Tips' }, icon ? { avatar_url: icon } : {}), url);
   logEvent(id, 'tips', 'Tip sent');
   res.json({ ok: true });
 });
@@ -2127,10 +2127,10 @@ function zeroExtras(text) {
   }
   return out;
 }
-// Everything Mira knows about WAYANIME. The staff list is built from the live ADMINS table so it never goes stale.
+// Everything Mira knows about Sunshine. The staff list is built from the live ADMINS table so it never goes stale.
 function siteFacts() {
   const staff = Object.keys(ADMINS).filter((n) => ADMINS[n].role === 'owner' || !store.removed[n]).map((n) => n + ' (' + ({ owner: 'owner', mod: 'admin', bot: 'official Discord bot' }[ADMINS[n].role] || 'staff') + ')').join(', ');
-  return ' Facts about WAYANIME Cards Pack: ' +
+  return ' Facts about Sunshine Cards Pack: ' +
     'each player gets one free pack per day (the number of cards is random-looking, never state an exact count); the anime, the character and the rarity are random and the same card can drop twice. ' +
     'Rarities are iron, silver, gold, diamond, legendary (about a 5% chance per card) and epic (a rare black card that gives an extra pack). Opening a pack 7 days in a row makes the day-7 pack a guaranteed Gold or Diamond. ' +
     'There is an Aura Vault with 6 special Aura cards that staff can gift. Players earn and spend coins (points) in the store: animated profile photos cost 150, animated banners 200, themes cost 300 to 500 (Blue/Red/Pink/Green/Orange/Teal/Gold 300, Zero Two, Violet, Itachi and Ada Wong 500; video themes also replace the Anime Pack video on the home page), and staff add more items. ' +
@@ -2140,7 +2140,7 @@ function siteFacts() {
     'Players can link their Discord account from their profile, show a status, country and Discord presence, read announcements and notifications in the inbox, message the staff from the site, and send tips to the staff. ' +
     'Linking Discord: a logged-in player gets a code in Settings (valid 10 minutes) and types /link with that code in the Discord server, then the bot links the two accounts. A player with a linked account can later ask the bot for a password reset link: the bot checks the Discord account and sends the link by private message to that person only. The main way to recover a password now is the SECURITY QUESTION: every player chooses a question and a secret answer when signing up (existing players set it in Settings, Security question), and on the login page Mira asks that question; a correct answer gives a one-time reset link valid for 30 minutes, and 5 wrong answers lock recovery for 30 minutes. Never tell anyone the answer or hint at it. A player with no security question who forgot the password must write to the admin (Mira passes the request to the admin page). Encourage players to link Discord now so they can never lose their account. '+
     'Players can customize their profile (photo, banner, background), add friends, trade cards, receive notifications, and message the staff from the site. ' +
-    'The WAYANIME Discord bot: it polls the site and posts or DMs for it. It links Discord accounts with /link, sends a one-time password reset link by private message to the verified owner of a linked account, announces new store items on Discord, sends daily pack reminders by DM (only to linked players who have not opened today\'s pack), delivers Mira\'s little secret DM after linking, lets players accept or decline friend requests from Discord, and forwards messages and problem reports from the site to the owner. The owner can also ask Mira to play, skip, pause, resume or stop music in his Discord voice room. ' +
+    'The Sunshine Discord bot: it polls the site and posts or DMs for it. It links Discord accounts with /link, sends a one-time password reset link by private message to the verified owner of a linked account, announces new store items on Discord, sends daily pack reminders by DM (only to linked players who have not opened today\'s pack), delivers Mira\'s little secret DM after linking, lets players accept or decline friend requests from Discord, and forwards messages and problem reports from the site to the owner. The owner can also ask Mira to play, skip, pause, resume or stop music in his Discord voice room. ' +
     'Staff: ' + staff + '. Only the owner can reset passwords and manage staff. ' +
     'Lost password: first send the player to the Forgot password button on the login page, where Mira asks the security question. Only if that does not work (no question set, forgot the answer) or for buying coins, the player must contact the owner on Discord or WhatsApp (you show both buttons); the owner then sends a one-time reset link valid for 30 minutes and picks nothing for the player: the player chooses the new password and nobody ever sees it. ' +
     'When someone asks you to sing a song ("sing me X"), the site itself plays a 30-second preview with the singer photo, so just be playful about it; NEVER write out or quote song lyrics, and if asked to recite lyrics, kindly decline and offer to sing a preview instead. NEVER ask for a password and never tell anyone to share one. For any problem, bug or account trouble you cannot solve yourself, tell the person to use the Discord or WhatsApp button you are showing, and say it short and kind.';
@@ -2193,7 +2193,7 @@ function userContext(id, ticket) {
   return c;
 }
 const zeroHits = {}, miraHits = {}, ticketT = {};
-const ZERO_SYSTEM = "You are Zero Two from Darling in the FranXX, the cheeky, playful mascot of WAYANIME Cards Pack, an anime trading-card website. " +
+const ZERO_SYSTEM = "You are Zero Two from Darling in the FranXX, the cheeky, playful mascot of Sunshine Cards Pack, an anime trading-card website. " +
   "Call the user 'darling' now and then. Reply in the SAME language and script the user writes in (Algerian Darija in Latin letters, Arabic, French, English...). " +
   "Keep every answer to 1-2 short sentences, with at most one emoji. Never use markdown. " +
   "Facts about the site: you get one pack per day with 3 cards, the anime, character and rarity are random and you can get the same card twice; " +
@@ -2434,7 +2434,7 @@ function chatRoute(system, hits, tag, okReply) {
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return res.status(400).json({ error: 'bad message' });
   const lastText = msgs[msgs.length - 1].parts[0].text;
   // "Who are you / what's your name": Mira always answers the same, with no AI call.
-  if (tag === 'mira-chat' && lastText.length < 60 && RE_WHOAMI.test(lastText)) return res.json({ reply: /[\u0600-\u06FF]/.test(lastText) ? 'أنا ميرا، مساعدتك الذكية من WAYANIME' : "I'm Mira, your smart assistant from WAYANIME" });
+  if (tag === 'mira-chat' && lastText.length < 60 && RE_WHOAMI.test(lastText)) return res.json({ reply: /[\u0600-\u06FF]/.test(lastText) ? 'أنا ميرا، مساعدتك الذكية من Sunshine' : "I'm Mira, your smart assistant from Sunshine" });
   if ((tag === 'mira-chat' || tag === 'zero-chat') && roleOf(id) === 'owner') {
     const mc = miraCmdOf(lastText);
     if (mc) {

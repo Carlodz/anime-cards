@@ -15,7 +15,7 @@ fs.mkdirSync(path.dirname(DB), { recursive: true });
 let store = { users: {}, gifts: {}, offers: {}, box: {} };
 try {
   const j = JSON.parse(fs.readFileSync(DB, 'utf8'));
-  store = j.users ? { users: j.users, gifts: j.gifts || {}, offers: j.offers || {}, box: j.box || {}, log: j.log || [], custom: j.custom, notes: j.notes, ann: j.ann, resets: j.resets, smsg: j.smsg, removed: j.removed, shop: j.shop, ob: j.ob, anime: j.anime } : { users: j, gifts: {}, offers: {}, box: {}, log: [] };
+  store = j.users ? { users: j.users, gifts: j.gifts || {}, offers: j.offers || {}, box: j.box || {}, log: j.log || [], custom: j.custom, notes: j.notes, ann: j.ann, resets: j.resets, smsg: j.smsg, removed: j.removed, shop: j.shop, ob: j.ob, anime: j.anime, appsx: j.appsx } : { users: j, gifts: {}, offers: {}, box: {}, log: [] };
 } catch (e) {}
 const db = store.users;      // discord id -> { user, state }
 const gifts = store.gifts;   // code -> { from, a, i, r, t }
@@ -75,6 +75,7 @@ async function initStore() {
     if (Array.isArray(j.ob)) ob.push(...j.ob);
     if (j.shop) { Object.assign(shop.items, j.shop.items || {}); Object.assign(shop.names, j.shop.names || {}); Object.assign(shop.cfg, j.shop.cfg || {}); } // store items + settings also survive redeploys with Postgres
     Object.assign(store.removed, j.removed || {});
+    if (j.appsx && typeof j.appsx === 'object') Object.assign(store.appsx = store.appsx || {}, j.appsx); // apps store (apps-store.js keeps a reference to this object)
     if (j.anime && typeof j.anime === 'object') {
       // Merge persisted anime data without dropping the maps initialised by anime-routes.
       store.anime = store.anime && typeof store.anime === 'object' ? store.anime : {};
@@ -1104,6 +1105,39 @@ app.get('/api/wa/profile', (req, res) => {
     pic: waImgUrl(req, u.pic) || (typeof av === 'string' && /^https:\/\//.test(av) ? av : ''),
     banner: waImgUrl(req, u.banner)
   });
+});
+// ---- WayAnime desktop app: episodes a player opened + which of their FRIENDS opened them (pictures next to the episode button) ----
+// POST /api/wa/seen          { key, ep }  -> remembers that this player opened the episode (key = normalized anime name, ep = episode number)
+// GET  /api/wa/friends-seen?key=<anime key> -> { ok, eps: { "1099": [ { username, pic } ] } }   (friends only, never other players)
+// Kept in db[id].seen (NOT in db[id].wa, because /api/wa/sync rewrites that object).
+const waSeenRate = {};
+app.post('/api/wa/seen', (req, res) => {
+  const id = need(req, res); if (!id) return;
+  const now = Date.now(), r = (waSeenRate[id] = (waSeenRate[id] || []).filter((t) => t > now - 60000));
+  if (r.length >= 60) return res.status(429).json({ error: 'too many' });
+  r.push(now);
+  const b = req.body || {}, key = waStr(b.key, 120), ep = waStr(b.ep, 12);
+  if (!/^[a-z0-9-]{1,120}$/.test(key) || !/^\d{1,5}(\.\d{1,2})?$/.test(ep)) return res.status(400).json({ error: 'bad' });
+  const S = db[id].seen || (db[id].seen = {});
+  if (!S[key] && Object.keys(S).length >= 1500) return res.json({ ok: true });
+  const L = S[key] || (S[key] = []);
+  if (!L.includes(ep)) { L.push(ep); if (L.length > 3000) L.shift(); persist(); }
+  res.json({ ok: true });
+});
+app.get('/api/wa/friends-seen', (req, res) => {
+  const id = need(req, res); if (!id) return;
+  const key = String(req.query.key || '');
+  if (!/^[a-z0-9-]{1,120}$/.test(key)) return res.status(400).json({ error: 'bad' });
+  const eps = {};
+  for (const f of socOf(id).f) {
+    const u = db[f], L = u && u.seen && u.seen[key];
+    if (!L || !u.user) continue;
+    const av = u.user.avatar;
+    const who = { username: String(u.user.username || u.user.name || '').slice(0, 40), pic: waImgUrl(req, u.pic) || (typeof av === 'string' && /^https:\/\//.test(av) ? av : '') };
+    L.forEach((ep) => { const a = eps[ep] || (eps[ep] = []); if (a.length < 12) a.push(who); });
+  }
+  res.set('Cache-Control', 'no-store');
+  res.json({ ok: true, eps });
 });
 app.post('/api/wa/sync', (req, res) => {
   const id = need(req, res); if (!id) return;
@@ -2793,7 +2827,8 @@ app.post('/api/zero-chat', chatRoute(ZERO_SYSTEM, zeroHits, 'zero-chat', 'Here y
 app.post('/api/mira-chat', chatRoute(MIRA_SYSTEM, miraHits, 'mira-chat', 'Here you go.'));
 
 require('./anime-routes')({ app, sessionId, db, store, persist, isAdmin });
-require('./dl-proxy')(app);
+require('./dl-proxy')(app, store);
+require('./apps-store')({ pool, app, need, sessionId, adminId, isAdmin, db, store, persist, pushNote, socOf, logEvent, rid, txt }); // متجر التطبيقات /apps
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '7d', setHeaders: (res, f) => { if (/\.(html|js|css)$/.test(f)) res.setHeader('Cache-Control', 'no-cache'); } }));
 initStore()
   .then(() => { addAtToOldNames(); return ensureAdminAccount(); })

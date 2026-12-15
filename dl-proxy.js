@@ -8,10 +8,14 @@ const FILES = {
   windows: { id: '1ljAyvJapRfbYeoCZLzWUpn61KWWciYQG', name: 'Wayanime-Setup.exe', type: 'application/octet-stream' }
 };
 
-module.exports = function (app) {
+// APP_ID: التطبيق اللي رفعو الأدمن فـ /apps. إذا فيه ملف للمنصة، التحميل يجي منو (وإلا نرجعو لـ Drive القديم).
+const APP_ID = process.env.APPS_ID || 'sunshine-anime';
+module.exports = function (app, store) {
   app.get('/dl/:platform', async (req, res) => {
     const f = FILES[req.params.platform];
     if (!f) return res.sendStatus(404);
+    const a = store && store.appsx && store.appsx.apps && store.appsx.apps[APP_ID];
+    if (a && !a.hidden && a.rel && a.rel[req.params.platform]) return res.redirect(302, '/dl/app/' + APP_ID + '/' + req.params.platform);
     try {
       const url = 'https://drive.usercontent.google.com/download?id=' + f.id + '&export=download&confirm=t';
       const up = await fetch(url, { redirect: 'follow' });

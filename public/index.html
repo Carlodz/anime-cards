@@ -345,18 +345,15 @@ html[data-theme="zero"] .libbg,html[data-theme="violet"] .libbg,html[data-theme=
 <div class="app">
 <a class="logo" href="#aura" title="Aura cards"><img class="slg" src="/sunshine-logo.png" alt=""><span class="slt">Sunshine</span></a>
 <header class="top">
-<label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8d89a6" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="Search anime…" aria-label="Search"></label>
+<label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8d89a6" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="Search players…" aria-label="Search"></label>
 <a class="ibtn" href="#inbox" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg></a>
 <div class="pts"><span id="pts">0</span> pts</div>
 </header>
 <nav class="side" aria-label="Main">
 <a class="on" href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 3l9 8v10H3z"/></svg><span>Home</span></a>
-<a href="#browse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/><path d="M8 21h8"/></svg><span>Anime</span></a>
-<a href="#schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Schedule</span></a>
 <a href="#settings" id="nset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Settings</span></a>
 <a href="#trade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.5 2.2 3.5 5.2"/></svg><span>Friends</span></a>
 <a href="/apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg><span>Apps</span></a>
-<a href="#favs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.7A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg><span>My list</span></a>
 <hr>
 <a href="#profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Profile</span></a>
 <a href="/admin.html" id="nadm" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Admin</span></a>
@@ -364,7 +361,25 @@ html[data-theme="zero"] .libbg,html[data-theme="violet"] .libbg,html[data-theme=
 <div class="me" id="me"><img src="/favicon.png" alt=""><div><b>Guest</b><small>Offline</small></div></div>
 </nav>
 <main id="home">
-<div id="ahome"></div>
+<div id="ahome"><div class="sx" dir="rtl">
+<div class="sx-waves" aria-hidden="true"><svg class="wv wv1" viewBox="0 0 2880 300" preserveAspectRatio="none"><path d="M0 150C240 40 480 40 720 150S1200 260 1440 150 1920 40 2160 150 2640 260 2880 150V300H0Z"/></svg><svg class="wv wv2" viewBox="0 0 2880 300" preserveAspectRatio="none"><path d="M0 150C240 40 480 40 720 150S1200 260 1440 150 1920 40 2160 150 2640 260 2880 150V300H0Z"/></svg><svg class="wv wv3" viewBox="0 0 2880 300" preserveAspectRatio="none"><path d="M0 150C240 40 480 40 720 150S1200 260 1440 150 1920 40 2160 150 2640 260 2880 150V300H0Z"/></svg></div>
+<div class="sx-in">
+<div class="sx-sw" id="sxsw" role="tablist"></div>
+<section class="sx-hero">
+<img class="sx-logo" id="sxlogo" src="/sun-logo.png" alt="Sunshine" width="104" height="104">
+<h1 class="sx-name" id="sxname"></h1>
+<div class="sx-tags" id="sxtags"><span>أنمي بالعربية</span><span>مشاهدة جماعية</span><span>آخر الحلقات</span></div>
+<p class="sx-lead" id="sxlead">شاهد الأنمي بالعربية في أي وقت، وأكمل من حيث توقفت، وشاهد مع أصدقائك.</p>
+</section>
+<div class="sx-stats" id="sxst"></div>
+<div class="sx-dl" id="sxdl"><p class="sx-note">جاري التحميل…</p></div>
+<section class="sx-media" id="sxmedia" hidden></section>
+<section class="sx-hist" id="sxhist" hidden></section>
+<section class="sx-cm" id="sxcm" hidden></section>
+<section class="sx-adm" id="sxadm" hidden><h2>لوحة الأدمن</h2><p class="sx-note" style="margin:0 0 12px;text-align:start">أضف تطبيقات، ارفع ملفات APK / EXE، وانشر النسخ مباشرة من هنا.</p><div class="sx-ar"><button type="button" class="sx-send" id="sxao">فتح لوحة التطبيقات</button><a class="sx-send alt" href="/admin.html">لوحة المستخدمين والبطاقات</a></div><iframe id="sxaf" title="لوحة الأدمن" hidden></iframe></section>
+<p class="sx-note"><a href="/apps">كل التطبيقات، النسخ وطريقة التثبيت</a></p>
+</div>
+</div></div>
 </main>
 <main id="view" style="display:none"></main>
 <main id="settings" style="display:none"><h2 style="margin-top:8px">Settings</h2>
@@ -751,7 +766,6 @@ document.addEventListener('visibilitychange',()=>{document.visibilityState==='vi
 addEventListener('pagehide',off);})();
 </script>
 <script src="/spotify.js?v=4"></script>
-<link rel="stylesheet" href="/anime.css?v=5"><script src="/anime.js?v=5"></script>
 <style>.logo .slg{width:36px;height:36px;border-radius:0;object-fit:contain;display:block;flex:none}.logo .slt{font-weight:800;font-size:21px;letter-spacing:.2px;background:linear-gradient(135deg,#3fe6d4,#11a597);-webkit-background-clip:text;background-clip:text;color:transparent}#login .nflogo{width:56px;object-fit:contain}</style>
 <style>
 .sunm{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;animation:sunf .25s ease}
@@ -780,4 +794,164 @@ function sunshinePrompt(){
 }
 (function(){const b=document.getElementById('stlogin');if(b)b.addEventListener('click',()=>{try{sessionStorage.setItem('sunPrompt','1')}catch(_){}})})();
 </script>
+<style>
+@font-face{font-family:Tajawal;src:url(/fonts/tajawal-arabic-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Tajawal;src:url(/fonts/tajawal-arabic-700-normal.woff2) format('woff2');font-weight:500 700;font-display:swap}
+@font-face{font-family:Tajawal;src:url(/fonts/tajawal-arabic-800-normal.woff2) format('woff2');font-weight:800;font-display:swap}
+.sx{--sxbg:#000;--sxink:#ece8e1;--sxsoft:#8d99a8;--sxac:#ff4655;--sxline:rgba(236,232,225,.13);--sxg:rgba(236,232,225,.06);--c:12px;--cp:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,var(--c) 100%,0 calc(100% - var(--c)));position:relative;font-family:Tajawal,system-ui,Tahoma,sans-serif;color:var(--sxink);line-height:1.75;border-radius:22px;overflow:hidden;background:var(--sxbg);min-height:560px;isolation:isolate}
+.sx::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 50% at 100% 0,rgba(255,70,85,.22),transparent 65%),repeating-linear-gradient(115deg,transparent 0 54px,rgba(255,255,255,.022) 54px 55px)}
+.sx *{box-sizing:border-box}
+.sx-waves{position:absolute;inset:auto 0 0 0;height:46%;z-index:-1;pointer-events:none;overflow:hidden;direction:ltr;-webkit-mask-image:linear-gradient(to top,#000 40%,transparent);mask-image:linear-gradient(to top,#000 40%,transparent)}
+.sx .wv{position:absolute;left:0;bottom:0;width:200%;height:100%;fill:var(--sxac);animation:sxwv linear infinite}
+.sx .wv1{opacity:.07;animation-duration:26s}.sx .wv2{opacity:.1;height:78%;animation-duration:18s;animation-direction:reverse}.sx .wv3{opacity:.14;height:52%;animation-duration:12s}
+@keyframes sxwv{to{transform:translateX(-50%)}}
+@keyframes sxup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.sx-in{position:relative;padding:18px 20px 22px;display:flex;flex-direction:column;align-items:center}
+.sx-sw{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.sx-sw button{--c:9px;clip-path:var(--cp);display:inline-flex;align-items:center;gap:7px;border:0;background:var(--sxg);color:var(--sxsoft);font:800 .88rem Tajawal,sans-serif;padding:8px 18px;cursor:pointer;transition:background .25s,color .25s}
+.sx-sw button:hover{color:var(--sxink);background:rgba(236,232,225,.1)}
+.sx-sw button.on{background:var(--sxac);color:#fff}
+.sx-sw img{width:18px;height:18px;border-radius:5px;object-fit:cover}
+.sx-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 0 4px;animation:sxup .6s both}
+.sx-logo{width:104px;height:104px;object-fit:contain}
+.sx-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 10px}
+.sx-tags span{--c:7px;clip-path:var(--cp);display:inline-flex;align-items:center;padding:4px 13px;font-size:.82rem;font-weight:800;background:var(--sxg);box-shadow:inset 3px 0 0 var(--sxac);color:var(--sxink)}
+.sx-lead{max-width:560px;margin:6px 0 0;font-size:1.05rem;color:var(--sxsoft)}
+.sx-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:20px;width:100%;max-width:640px}
+.sx-stats>div{--c:12px;clip-path:var(--cp);display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 4px;background:var(--sxg);box-shadow:inset 0 -3px 0 var(--sxac);transition:background .25s,transform .25s}
+.sx-stats>div:hover{background:rgba(255,70,85,.14);transform:translateY(-3px)}
+.sx-stats svg{color:var(--sxac);margin-bottom:3px}
+.sx-stats b{font:700 1rem Tajawal,sans-serif;line-height:1.3}
+.sx-stats span{font-size:.7rem;color:var(--sxsoft)}
+@media(max-width:620px){.sx-stats{grid-template-columns:repeat(2,1fr)}}
+.sx-dl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px auto 0;max-width:600px;width:100%}
+.sx-btn{--c:16px;clip-path:var(--cp);position:relative;isolation:isolate;overflow:hidden;flex:1 1 220px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 20px;font:800 1.05rem Tajawal,sans-serif;text-decoration:none;color:#fff;background:var(--sxac);transition:color .3s}
+.sx-btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--sxink);transform:translateY(101%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.sx-btn:hover{color:#000}.sx-btn:hover::before{transform:none}
+.sx-btn.alt{background:transparent;color:var(--sxink);box-shadow:inset 0 0 0 2px var(--sxink)}
+.sx-btn small{font-weight:500;opacity:.75;font-size:.8em}
+.sx-hist{width:100%;max-width:640px;margin-top:26px}
+.sx-hist h2{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:1.15rem;font-weight:800}
+.sx-hist h2::before{content:"";width:4px;height:20px;background:var(--sxac)}
+.sx-row{--c:12px;clip-path:var(--cp);display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:11px 14px;margin-bottom:8px;background:var(--sxg);box-shadow:inset 3px 0 0 var(--sxac)}
+.sx-row.new{background:rgba(255,70,85,.12)}
+.sx-v{font-weight:800;font-size:1rem}
+.sx-m{color:var(--sxsoft);font-size:.78rem}
+.sx-bd{font-size:.68rem;font-weight:800;padding:1px 9px;color:#fff;background:var(--sxac)}
+.sx-n{grid-column:1/-1;margin:2px 0 0;color:var(--sxsoft);font-size:.85rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.sx-row a{font-weight:800;font-size:.8rem;color:var(--sxac);text-decoration:none}
+.sx-cm{width:100%;max-width:640px;margin-top:26px}
+.sx-cm h2{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:1.15rem;font-weight:800}
+.sx-cm h2::before{content:"";width:4px;height:20px;background:var(--sxac)}
+.sx-avg{font-size:.9rem;color:#ffc24b}.sx-avg small{color:var(--sxsoft)}
+.sx-form{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.sx-form textarea{width:100%;font:500 .95rem Tajawal,sans-serif;color:var(--sxink);background:rgba(0,0,0,.5);border:1px solid var(--sxline);border-radius:8px;padding:10px 12px;outline:0;resize:none}
+.sx-form textarea:focus{border-color:var(--sxac);box-shadow:0 0 0 3px rgba(255,70,85,.25)}
+.sx-st{display:flex;gap:2px;direction:ltr;justify-content:flex-end}
+.sx-st button{border:0;background:none;font-size:1.5rem;line-height:1;color:#4a4a52;cursor:pointer;padding:0 2px}
+.sx-st button.on{color:#ffc24b}
+.sx-fr{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sx-fr small{color:var(--sxsoft);font-size:.82rem}.sx-fr small.er{color:#ff6b78}
+.sx-send{--c:12px;clip-path:var(--cp);border:0;cursor:pointer;padding:10px 22px;font:800 .95rem Tajawal,sans-serif;color:#fff;background:var(--sxac);transition:filter .2s}
+.sx-send:hover{filter:brightness(1.15)}.sx-send:disabled{opacity:.55;cursor:wait}
+.sx-c{display:flex;gap:10px;padding:10px 12px;margin-bottom:8px;background:rgba(0,0,0,.45);border:1px solid var(--sxline);border-inline-start:3px solid var(--sxac);border-radius:8px}
+.sx-c>img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}
+.sx-c b{font-size:.92rem;color:#ff9aa2}.sx-c time{font-size:.72rem;color:var(--sxsoft);margin-inline-start:8px}
+.sx-s{color:#ffc24b;font-size:.8rem;margin-inline-start:6px;letter-spacing:1px;direction:ltr;display:inline-block}
+.sx-c p{margin:2px 0 0;font-size:.95rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.sx-x{border:0;background:none;color:var(--sxsoft);font-size:1.1rem;cursor:pointer;margin-inline-start:6px}.sx-x:hover{color:#ff6b78}
+.sx-adm{width:100%;max-width:760px;margin-top:30px;padding-top:18px;border-top:1px solid var(--sxline)}
+.sx-adm h2{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:1.15rem;font-weight:800}
+.sx-adm h2::before{content:"";width:4px;height:20px;background:var(--sxac)}
+.sx-ar{display:flex;flex-wrap:wrap;gap:8px}
+.sx-send.alt{background:transparent;color:var(--sxink);box-shadow:inset 0 0 0 2px var(--sxline);text-decoration:none;display:inline-flex;align-items:center}
+.sx-send.alt:hover{box-shadow:inset 0 0 0 2px var(--sxac)}
+#sxaf{width:100%;height:600px;border:0;margin-top:14px;background:transparent;color-scheme:dark}
+.sx-note{text-align:center;color:var(--sxsoft);font-size:.85rem;margin:14px 0 0}.sx-note a{color:var(--sxac)}
+.sx-name{margin:10px 0 0;font-size:1.7rem;font-weight:800;text-align:center}.sx-name:empty{display:none}
+.sx-media{width:100%;max-width:760px;margin-top:26px}
+.sx-vid{border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9}.sx-vid video,.sx-vid iframe{width:100%;height:100%;border:0;display:block}
+.sx-shr{display:flex;gap:12px;overflow-x:auto;padding:14px 2px 6px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.sx-shr img{height:360px;border-radius:12px;flex:none;scroll-snap-align:start;cursor:zoom-in;border:1px solid var(--sxline)}
+.sx-zm{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.9);display:grid;place-items:center;cursor:zoom-out}.sx-zm img{max-width:94vw;max-height:92vh;border-radius:10px}
+@media(max-width:600px){.sx-shr img{height:280px}}
+</style>
+<script>
+(function(){
+ const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const sz=n=>!n?'':n>=1073741824?(n/1073741824).toFixed(2)+' GB':n>=1048576?Math.round(n/1048576)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+ const IC={file:'<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/>',pc:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/>',globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20 15 15 0 010-20"/>',ph:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>'};
+ const svg=(k,w)=>`<svg width="${w||17}" height="${w||17}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+ const sw=document.getElementById('sxsw'),st=document.getElementById('sxst'),dl=document.getElementById('sxdl');if(!sw)return;
+ let apps=[],cur=0,me=null,pick=0;
+ function show(){
+  const a=apps[cur];if(!a)return;
+  [...sw.children].forEach((b,i)=>b.classList.toggle('on',i===cur));
+  const lg=document.getElementById('sxlogo');lg.src=a.icon||'/sun-logo.png';
+  document.getElementById('sxname').textContent=a.name||'';
+  if(a.tag)document.getElementById('sxlead').textContent=a.tag;
+  const an=a.rel.android,wi=a.rel.windows,sizes=[wi,an].filter(Boolean).map(r=>sz(r.size)).filter(Boolean).reverse().join(' / ');
+  const sys=[an&&'Android',wi&&'Windows'].filter(Boolean).join(' / '),ft=[an&&'APK',wi&&'EXE'].filter(Boolean).join(' / ');
+  st.innerHTML=[['file',sizes||'—','حجم الملف'],['pc',sys,'النظام'],['box',ft,'نوع الملف'],['globe','العربية','اللغة']].map(x=>`<div>${svg(x[0])}<b dir="ltr">${E(x[1])}</b><span>${x[2]}</span></div>`).join('');
+  const b=(r,p,t,ic,alt)=>r?`<a class="sx-btn${alt?' alt':''}" href="/dl/app/${encodeURIComponent(a.id)}/${p}" download>${svg(ic,22)}${t} <small dir="ltr">v${E(r.v)}${r.b?' · build '+E(r.b):''}${r.size?' · '+sz(r.size):''}</small></a>`:'';
+  dl.innerHTML=b(wi,'windows','نسخة الكمبيوتر','pc',false)+b(an,'android','نسخة أندرويد','ph',!!wi)||'<p class="sx-note">ما كاين ملف للتحميل دابا.</p>';
+  media(a);
+  hist(a);
+ }
+ function media(a){
+  const mb=document.getElementById('sxmedia'),v=a.video,sh=a.shots||[];
+  if(!v&&!sh.length){mb.hidden=true;mb.innerHTML='';return}
+  mb.hidden=false;
+  mb.innerHTML=(v?`<div class="sx-vid">${v.kind==='yt'?`<iframe src="${E(v.url)}" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`:`<video src="${E(v.url)}" controls preload="metadata" playsinline></video>`}</div>`:'')+
+   (sh.length?`<div class="sx-shr">${sh.map(x=>`<img src="${E(x.url)}" alt="" loading="lazy">`).join('')}</div>`:'');
+  mb.querySelectorAll('.sx-shr img').forEach(i=>i.onclick=()=>{const z=document.createElement('div');z.className='sx-zm';z.innerHTML='<img alt="">';z.firstChild.src=i.src;z.onclick=()=>z.remove();document.body.appendChild(z)});
+ }
+
+ (function(){const bt=document.getElementById('sxao'),f=document.getElementById('sxaf');if(!bt||!f)return;let t=null;
+  bt.onclick=()=>{if(!f.hidden){f.hidden=true;bt.textContent='فتح لوحة التطبيقات';clearInterval(t);return}
+   f.hidden=false;bt.textContent='إغلاق اللوحة';if(!f.getAttribute('src'))f.src='/apps?embed=1#admin';
+   clearInterval(t);t=setInterval(()=>{try{const h=f.contentDocument.documentElement.scrollHeight;if(h>300&&Math.abs(h-f.offsetHeight)>8)f.style.height=h+'px'}catch(e){}},600)}})();
+ const cache={},PN={android:'Android',windows:'Windows'};
+ const post=async(id,body)=>{const r=await fetch('/api/apps/'+encodeURIComponent(id)+'/comment',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'خطأ');};
+ function cmDraw(a,d){
+  const box=document.getElementById('sxcm');if(!box)return;
+  box.hidden=false;pick=d.myStars||0;
+  const cm=d.cm||[],rt=d.rating||{},stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+  box.innerHTML=`<h2>تعليقات المستخدمين${rt.n?` <span class="sx-avg">★ ${E(rt.avg)} <small>(${E(rt.n)})</small></span>`:''}</h2>`+
+   (me?`<div class="sx-form"><div class="sx-st" id="sxs">${[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" aria-label="${i}"${i<=pick?' class="on"':''}>★</button>`).join('')}</div><textarea id="sxt" maxlength="500" rows="3" placeholder="اكتب تعليقك…"></textarea><div class="sx-fr"><small id="sxe"></small><button type="button" class="sx-send" id="sxb">نشر</button></div></div>`:'<p class="sx-note">سجّل الدخول باش تعلّق وتقيّم.</p>')+
+   (cm.length?cm.map(c=>`<div class="sx-c"><img src="${E((c.user&&c.user.pic)||'/favicon.png')}" alt=""><div><b>${E(c.user&&c.user.username)}</b>${c.stars?`<span class="sx-s">${stars(c.stars)}</span>`:''}<time dir="ltr">${new Date(c.t).toLocaleDateString('en-GB')}</time>${c.can?`<button type="button" class="sx-x" data-d="${E(c.id)}" aria-label="حذف">×</button>`:''}${c.text?`<p>${E(c.text)}</p>`:''}</div></div>`).join(''):'<p class="sx-note">ما كاين حتى تعليق، كن أول واحد.</p>');
+  const reload=()=>{delete cache[a.id];hist(a)};
+  box.querySelectorAll('#sxs button').forEach(b=>b.onclick=()=>{pick=+b.dataset.s;box.querySelectorAll('#sxs button').forEach(x=>x.classList.toggle('on',+x.dataset.s<=pick))});
+  const sb=box.querySelector('#sxb');
+  if(sb)sb.onclick=async()=>{const t=box.querySelector('#sxt').value.trim(),e=box.querySelector('#sxe');e.className='';e.textContent='';
+   if(!t&&!pick){e.className='er';e.textContent='اكتب تعليق أو اختر نجوم';return}
+   sb.disabled=true;try{await post(a.id,{text:t,stars:pick||undefined});reload()}catch(x){e.className='er';e.textContent=x.message;sb.disabled=false}};
+  box.querySelectorAll('.sx-x').forEach(b=>b.onclick=async()=>{if(!confirm('نمسح هاد التعليق؟'))return;try{await fetch('/api/apps/'+encodeURIComponent(a.id)+'/comment/'+encodeURIComponent(b.dataset.d),{method:'DELETE',credentials:'same-origin'});reload()}catch(x){}});
+ }
+
+ function hist(a){
+  const box=document.getElementById('sxhist');
+  const draw=d=>{
+   if(apps[cur]!==a)return;
+   cmDraw(a,d);
+   const h=d.hist||[];if(!h.length){box.hidden=true;return}
+   box.hidden=false;
+   box.innerHTML='<h2>النسخ المرفوعة</h2>'+h.map(x=>{const r=d.rel&&d.rel[x.p],latest=r&&r.v===x.v;
+    return `<div class="sx-row${latest?' new':''}"><span class="sx-v" dir="ltr">v${E(x.v)}</span><span class="sx-m">${PN[x.p]||E(x.p)} · <bdi dir="ltr">${new Date(x.t).toLocaleDateString('en-GB')}</bdi>${r&&r.update&&latest?' · <b>تحديث متوفر</b>':''}</span>${latest?`<a href="/dl/app/${encodeURIComponent(a.id)}/${E(x.p)}" download>تحميل</a>`:'<span></span>'}${x.notes?`<p class="sx-n">${E(x.notes)}</p>`:''}</div>`}).join('');
+  };
+  if(cache[a.id])return draw(cache[a.id]);
+  fetch('/api/apps/'+encodeURIComponent(a.id),{credentials:'same-origin'}).then(r=>r.ok?r.json():{}).then(d=>{cache[a.id]=d;draw(d)}).catch(()=>{box.hidden=true});
+ }
+ fetch('/api/apps',{credentials:'same-origin'}).then(r=>r.json()).then(d=>{
+  me=d.me||null;
+  if(me&&me.admin)document.getElementById('sxadm').hidden=false;
+  apps=(d.apps||[]).filter(a=>a.rel&&Object.keys(a.rel).length);
+  if(!apps.length){dl.innerHTML='<p class="sx-note">ما كاين تطبيقات للتحميل دابا.</p>';return}
+  sw.innerHTML=apps.length>1?apps.map((a,i)=>`<button type="button" role="tab">${a.icon?`<img src="${E(a.icon)}" alt="">`:''}${E(a.name)}</button>`).join(''):'';
+  [...sw.children].forEach((b,i)=>b.onclick=()=>{cur=i;show()});
+  show();
+ }).catch(()=>{dl.innerHTML='<p class="sx-note">تعذّر تحميل القائمة. <a href="/apps">افتح صفحة التطبيقات</a></p>'});
+})();
+</script>
+<link rel="stylesheet" href="/sunshine-skin.css?v=1">
 </body></html>

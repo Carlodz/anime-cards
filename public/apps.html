@@ -132,6 +132,18 @@ details.ad[open]>summary::after{content:"▴"}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:640px){.two{grid-template-columns:1fr}}
 .imgs{display:grid;grid-template-columns:120px 1fr;gap:12px}
+.mm{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.mm h4{margin:0}
+.shots{display:flex;gap:10px;flex-wrap:wrap}
+.sh{position:relative;width:96px;height:170px;border-radius:12px;background:#0002 center/cover no-repeat;border:1px solid var(--line);display:grid;place-items:center}
+.sh button{position:absolute;top:4px;inset-inline-end:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;line-height:1}
+.sh.add{border:2px dashed var(--line);font-size:28px;color:var(--mu);cursor:pointer}.sh.add:hover{border-color:var(--vio);color:var(--tx)}
+.vprog{display:none;height:6px;border-radius:6px;background:rgba(123,97,255,.15);overflow:hidden}.vprog i{display:block;height:100%;width:0;background:var(--vio);transition:width .2s}
+.vid{border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9;margin-top:12px}.vid video,.vid iframe{width:100%;height:100%;border:0;display:block}
+.shr{display:flex;gap:12px;overflow-x:auto;padding:12px 2px;scroll-snap-type:x mandatory}
+.shr img{height:340px;max-width:none;border-radius:14px;border:1px solid var(--line);cursor:zoom-in;scroll-snap-align:start;flex:none}
+.zm{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.88);display:grid;place-items:center;cursor:zoom-out}.zm img{max-width:94vw;max-height:92vh;border-radius:10px}
+@media(max-width:760px){.shr img{height:260px}}
 .slot{border:2px dashed var(--line);border-radius:14px;display:grid;place-items:center;color:var(--mu);font-size:12px;text-align:center;cursor:pointer;background:center/cover no-repeat;min-height:120px;position:relative;overflow:hidden;transition:.15s}
 .slot:hover{border-color:var(--vio);color:var(--tx)}
 .slot span{background:rgba(255,255,255,.85);padding:2px 8px;border-radius:8px}
@@ -269,8 +281,9 @@ async function viewApp(id){
     <div class="row">${iconHtml(a)}<div class="t"><h1>${E(a.name)}</h1><p>${E(a.tag)}</p><div class="meta" style="padding:6px 0 0">${a.rating.n?`<span class="chip st">${IC.star}${a.rating.avg} <small>(${a.rating.n})</small></span>`:''}<span class="chip">♥ ${a.favs}</span><span class="chip">💬 ${a.comments}</span></div></div>
     <button class="btn ${a.fav?'':'g'}" id="fv">${a.fav?'♥ فـ المفضلة':'♡ زيد للمفضلة'}</button></div></section>
    ${a.desc?`<div class="box" style="margin-top:16px"><p style="margin:0;white-space:pre-wrap">${E(a.desc)}</p></div>`:''}
+   ${(a.video||(a.shots&&a.shots.length))?`<h2>معاينة</h2>${mediaHtml(a)}`:''}
    <h2>التحميل</h2>
-   ${plats.length?`<div class="cols">${plats.map(p=>{const r=a.rel[p];return `<div class="box plat"><div class="h">${IC[p]} ${PL[p]} <span class="chip" style="margin-inline-start:auto">v${E(r.v)}</span></div>
+   ${plats.length?`<div class="cols">${plats.map(p=>{const r=a.rel[p];return `<div class="box plat"><div class="h">${IC[p]} ${PL[p]} <span class="chip" style="margin-inline-start:auto">v${E(r.v)}${r.b?' · build '+E(r.b):''}</span></div>
      ${r.update?`<div class="alert up">عندك نسخة قديمة (${E(r.mine)}) — فـ نسخة جديدة ${E(r.v)}</div>`:r.mine?`<div class="alert ok">نسختك: ${E(r.mine)} ✓ محدّثة</div>`:''}
      <div class="kv"><span>تاريخ النشر</span><b style="direction:rtl">${fmtDate(r.t)}</b>${r.size?`<span>الحجم</span><b>${fmtSize(r.size)}</b>`:''}<span>التحميلات</span><b>${r.dl}</b>${r.sha?`<span>SHA-256</span><b style="font-size:11px">${E(r.sha.slice(0,24))}…</b>`:''}</div>
      ${r.notes?`<div class="notes">${E(r.notes)}</div>`:''}
@@ -284,6 +297,7 @@ async function viewApp(id){
     <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" id="cs">نشر التعليق</button></div>
     <div id="cl">${a.cm.length?a.cm.map(c=>`<div class="cm"><img src="${E(c.user.pic)}" alt=""><div class="b"><b>${U(c.user.username)}</b> ${c.stars?starsRo(c.stars):''} <small>${fmtDate(c.t)}</small><p>${E(c.text)}</p></div>${c.can?`<button class="x" data-d="${E(c.id)}">حذف</button>`:''}</div>`).join(''):'<p class="sub" style="text-align:center;margin:18px 0 4px">كن أول من يعلّق.</p>'}</div></div>
    ${a.hist.length?`<h2>سجل النسخ</h2><div class="box">${a.hist.map(h=>`<div class="cm" style="padding:8px 0"><div class="b"><b>${PL[h.p]} · v${E(h.v)}</b> <small>${fmtDate(h.t)}</small>${h.notes?`<p style="color:var(--mu);font-size:13px">${E(h.notes)}</p>`:''}</div></div>`).join('')}</div>`:''}`;
+   $$('[data-zoom]').forEach(i=>i.onclick=()=>zoomImg(i.src));
    $('#fv').onclick=async()=>{if(needLogin())return;try{await api('/api/apps/'+a.id+'/fav',{method:'POST',body:{on:!a.fav}});a.fav=!a.fav;a.favs+=a.fav?1:-1;draw()}catch(x){toast(x.message,1)}};
    $$('.seg button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
    $$('#rs button').forEach(b=>b.onclick=async()=>{if(needLogin())return;try{await api('/api/apps/'+a.id+'/comment',{method:'POST',body:{stars:+b.dataset.s}});toast('شكرا على تقييمك ★');viewApp(id)}catch(x){toast(x.message,1)}});
@@ -292,6 +306,71 @@ async function viewApp(id){
   };
   draw();
 }
+
+/* ---------- سكرينات + فيديو ---------- */
+function mediaHtml(a){
+  const v=a.video;let h='';
+  if(v)h+=v.kind==='yt'?`<div class="vid"><iframe src="${E(v.url)}" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:`<div class="vid"><video src="${E(v.url)}" controls preload="metadata" playsinline></video></div>`;
+  if(a.shots&&a.shots.length)h+=`<div class="shr">${a.shots.map(x=>`<img src="${E(x.url)}" data-zoom alt="" loading="lazy">`).join('')}</div>`;
+  return h}
+function zoomImg(src){const z=document.createElement('div');z.className='zm';z.innerHTML='<img alt="">';z.firstChild.src=src;z.onclick=()=>z.remove();document.body.appendChild(z)}
+
+/* ---------- قراءة رقم النسخة + البيلد من ملف APK / EXE (داخل المتصفح، قبل الرفع) ---------- */
+const slice=async(f,a,b)=>new Uint8Array(await f.slice(a,b).arrayBuffer());
+async function inflateRaw(u8){const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer())}
+function axml(u8){ // AndroidManifest.xml الثنائي → versionName + versionCode
+  const v=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),strs=[];let p=8;
+  while(p+8<=u8.length){
+    const type=v.getUint16(p,true),size=v.getUint32(p+4,true);
+    if(type===1){
+      const cnt=v.getUint32(p+8,true),flags=v.getUint32(p+16,true),so=v.getUint32(p+20,true),u8s=!!(flags&256);
+      for(let i=0;i<cnt;i++){let o=p+so+v.getUint32(p+28+i*4,true);
+        if(u8s){const l=v.getUint8(o);o+=(l&128)?2:1;let bl=v.getUint8(o);if(bl&128){bl=((bl&127)<<8)|v.getUint8(o+1);o+=2}else o++;strs.push(new TextDecoder().decode(u8.subarray(o,o+bl)))}
+        else{let l=v.getUint16(o,true);o+=2;if(l&0x8000){l=((l&0x7fff)<<16)|v.getUint16(o,true);o+=2}strs.push(new TextDecoder('utf-16le').decode(u8.subarray(o,o+l*2)))}}
+    }else if(type===0x102&&strs[v.getUint32(p+20,true)]==='manifest'){
+      const as=v.getUint16(p+24,true),az=v.getUint16(p+26,true),ac=v.getUint16(p+28,true),out={};
+      for(let i=0;i<ac;i++){const a=p+16+as+i*az,an=strs[v.getUint32(a+4,true)],raw=v.getInt32(a+8,true),dt=v.getUint8(a+15),dat=v.getUint32(a+16,true);
+        if(an==='versionName')out.name=raw>=0?strs[raw]:(dt===3?strs[dat]:String(dat));
+        if(an==='versionCode')out.code=dat}
+      return out}
+    if(!size)break;p+=size}
+  return {}}
+async function apkInfo(f){
+  const n=Math.min(f.size,65557),t=await slice(f,f.size-n,f.size),dv=new DataView(t.buffer);let e=-1;
+  for(let i=n-22;i>=0;i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw 0;
+  const cdSize=dv.getUint32(e+12,true),cdOff=dv.getUint32(e+16,true),cd=await slice(f,cdOff,cdOff+cdSize),c=new DataView(cd.buffer);
+  let p=0,hit=null;
+  while(p+46<=cd.length&&c.getUint32(p,true)===0x02014b50){
+    const method=c.getUint16(p+10,true),cs=c.getUint32(p+20,true),nl=c.getUint16(p+28,true),xl=c.getUint16(p+30,true),cl=c.getUint16(p+32,true),lo=c.getUint32(p+42,true);
+    if(new TextDecoder().decode(cd.subarray(p+46,p+46+nl))==='AndroidManifest.xml'){hit={method,cs,lo};break}
+    p+=46+nl+xl+cl}
+  if(!hit)throw 0;
+  const lh=new DataView((await slice(f,hit.lo,hit.lo+30)).buffer),st=hit.lo+30+lh.getUint16(26,true)+lh.getUint16(28,true);
+  let data=await slice(f,st,st+hit.cs);
+  if(hit.method===8)data=await inflateRaw(data);else if(hit.method!==0)throw 0;
+  return axml(data)}
+async function exeInfo(f){ // PE → VS_FIXEDFILEINFO من الـ resources
+  const d0=new DataView((await slice(f,0,64)).buffer);if(d0.getUint16(0,true)!==0x5a4d)throw 0;
+  const pe=d0.getUint32(60,true),h=new DataView((await slice(f,pe,pe+264)).buffer);
+  if(h.getUint32(0,true)!==0x4550)throw 0;
+  const ns=h.getUint16(6,true),so=h.getUint16(20,true),magic=h.getUint16(24,true),resRva=h.getUint32(24+(magic===0x20b?112:96)+16,true);
+  if(!resRva)throw 0;
+  const sh=new DataView((await slice(f,pe+24+so,pe+24+so+ns*40)).buffer);let off=null,rsz=0;
+  for(let i=0;i<ns;i++){const vs=sh.getUint32(i*40+8,true),va=sh.getUint32(i*40+12,true),rs=sh.getUint32(i*40+16,true),rp=sh.getUint32(i*40+20,true);
+    if(resRva>=va&&resRva<va+Math.max(vs,rs)){off=rp+(resRva-va);rsz=Math.max(0,Math.min(rs-(resRva-va),16*1048576));break}}
+  if(off==null)throw 0;
+  const b=await slice(f,off,off+rsz),v=new DataView(b.buffer);
+  for(let i=0;i+24<=b.length;i++){
+    if(v.getUint32(i,true)===0xfeef04bd&&v.getUint32(i+4,true)===0x10000){
+      let m=v.getUint32(i+16,true),l=v.getUint32(i+20,true);if(!m&&!l){m=v.getUint32(i+8,true);l=v.getUint32(i+12,true)}
+      if(!m&&!l)continue;
+      return {name:(m>>>16)+'.'+(m&65535)+'.'+(l>>>16),code:(l&65535)||null}}}
+  throw 0}
+async function readBuild(f,p){
+  let r={};try{r=p==='android'?await apkInfo(f):await exeInfo(f)}catch(e){}
+  if(!r.name){const m=/(\d+\.\d+(?:\.\d+){0,2})/.exec(f.name);if(m)r={name:m[1],guess:1}}
+  return r}
 
 /* ---------- admin ---------- */
 function upload(url,file,headers,onp){
@@ -309,9 +388,11 @@ async function viewAdmin(open){
   let d;try{d=await api('/api/admin/apps')}catch(x){$('#view').innerHTML='<div class="empty">'+E(x.message)+'</div>';return}
   const form=(a)=>{
     const st=a.steps||{};
-    const rel=p=>{const r=(a.relFull||{})[p];return `<div class="rel" data-p="${p}"><h4>${IC[p]} ${PL[p]} ${r?`<span class="chip">الحالية v${E(r.v)}</span><span class="chip">${r.dl} تحميل</span>`:'<span class="chip">ما كاين ملف</span>'}</h4>
-      <div class="two"><div class="f"><label>رقم النسخة</label><input type="text" data-k="v" dir="ltr" placeholder="1.0.1" value=""></div>
-      <div class="f"><label>إشعار المستخدمين</label><select data-k="notify"><option value="installed">اللي نسختهم أقدم + المفضلة</option><option value="all">الجميع</option><option value="none">بدون إشعار</option></select></div></div>
+    const rel=p=>{const r=(a.relFull||{})[p];return `<div class="rel" data-p="${p}"><h4>${IC[p]} ${PL[p]} ${r?`<span class="chip">الحالية v${E(r.v)}${r.b?' · build '+E(r.b):''}</span><span class="chip">${r.dl} تحميل</span>`:'<span class="chip">ما كاين ملف</span>'}</h4>
+      <div class="two"><div class="f"><label>رقم النسخة (يتقرا أوتوماتيك من الملف)</label><input type="text" data-k="v" dir="ltr" placeholder="1.0.1" value=""></div>
+      <div class="f"><label>رقم البيلد</label><input type="text" data-k="b" dir="ltr" placeholder="${p==='android'?'versionCode':'build'}" value=""></div></div>
+      <span class="h" data-st></span>
+      <div class="f"><label>إشعار المستخدمين</label><select data-k="notify"><option value="installed">اللي نسختهم أقدم + المفضلة</option><option value="all">الجميع</option><option value="none">بدون إشعار</option></select></div>
       <div class="f"><label>شنو الجديد</label><textarea data-k="notes" maxlength="800" placeholder="- إصلاح مشاكل&#10;- ميزات جديدة"></textarea></div>
       <div class="f"><label>الملف (${FEXT[p]}) — حتى ${d.maxMB} MB</label><input type="file" data-k="file" accept="${FEXT[p]}"><span class="h">أو الصق رابط مباشر (https) إذا الملف كبير أو فـ Drive/GitHub:</span><input type="url" data-k="url" dir="ltr" placeholder="https://…"></div>
       <div class="prog"><i></i></div><button class="btn" data-pub>نشر النسخة ${IC.dl.replace('<svg','<svg style="transform:rotate(180deg)"')}</button></div>`};
@@ -324,6 +405,11 @@ async function viewAdmin(open){
      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-save>${a.id?'حفظ التغييرات':'إنشاء التطبيق'}</button>${a.id?'<button class="btn bad" data-del>حذف التطبيق</button>':''}</div>
      ${a.id?`<div class="imgs"><div class="slot" data-img="icon" style="${a.icon?`background-image:url('${E(a.icon)}')`:''}" tabindex="0" role="button"><span>الأيقونة<br>(صورة 1)</span></div>
        <div class="slot" data-img="cover" style="${a.cover?`background-image:url('${E(a.cover)}')`:''}" tabindex="0" role="button"><span>الغلاف العريض (صورة 2)</span></div></div><input type="file" id="imgf" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+      <div class="mm"><h4>السكرينات (حتى ${d.maxShots||8})</h4><div class="shots">${(a.shots||[]).map(x=>`<div class="sh" style="background-image:url('${E(x.url)}')"><button type="button" data-ds="${E(x.id)}" aria-label="حذف">×</button></div>`).join('')}${(a.shots||[]).length<(d.maxShots||8)?'<div class="sh add" data-addshot role="button" tabindex="0">+</div>':''}</div><input type="file" id="shf" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden><span class="h">تقدر تختار بزاف صور مرة وحدة (حتى 8MB للصورة).</span></div>
+      <div class="mm"><h4>الفيديو ${a.video?`<span class="chip">${a.video.kind==='file'?'ملف مرفوع':a.video.kind==='yt'?'YouTube':'رابط'}</span>`:''}</h4>
+        ${a.video?`<div class="vid" style="max-width:420px;margin:0">${a.video.kind==='yt'?`<iframe src="${E(a.video.url)}" allowfullscreen loading="lazy"></iframe>`:`<video src="${E(a.video.url)}" controls preload="metadata" playsinline></video>`}</div><div><button type="button" class="btn bad" data-delvid>حذف الفيديو</button></div>`:''}
+        <div class="f"><label>ارفع ملف فيديو (mp4 / webm) — حتى ${d.maxVideoMB||200} MB</label><input type="file" id="vf" accept="video/mp4,video/webm"></div><div class="vprog"><i></i></div>
+        <div class="f"><label>أو الصق رابط (YouTube أو فيديو مباشر https)</label><div style="display:flex;gap:8px"><input type="url" data-k="vurl" dir="ltr" placeholder="https://youtu.be/…" style="flex:1"><button type="button" class="btn" data-vurl>حفظ الرابط</button></div></div></div>
       <div class="cols">${rel('android')}${rel('windows')}</div>
       <div class="stat">${Object.keys(a.builds||{}).length?'<b>نسخ المستخدمين:</b>'+Object.entries(a.builds).map(([k,n])=>`<span class="chip">${E(k)} · ${n}</span>`).join(''):'<span class="chip">ما كاين حتى مستخدم بلّغ بنسختو بعد</span>'}</div>`:'<span class="h">بعد الحفظ تقدر ترفع الصورتين وملفات APK / EXE.</span>'}</div>`};
   $('#view').innerHTML=`<h1>لوحة الأدمن</h1><p class="sub">${d.apps.length} تطبيق · ${d.users} مستخدم مسجّل. الملفات كتتخزن فـ: <code dir="ltr">${E(d.dir)}</code></p>
@@ -342,14 +428,29 @@ async function viewAdmin(open){
     $$('.slot',box).forEach(s=>{const go=()=>{kind=s.dataset.img;inp.value='';inp.click()};s.onclick=go;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
     inp.onchange=async()=>{const f=inp.files[0];if(!f)return;if(f.size>8*1048576)return toast('الصورة أكبر من 8MB',1);
       try{toast('جاري رفع الصورة…');const r=await upload('/api/admin/apps/'+id+'/img/'+kind,f);toast('تم رفع الصورة ✓');viewAdmin(id)}catch(x){toast(x.message,1)}};
-    $$('.rel',box).forEach(rb=>{const p=rb.dataset.p,k=n=>$('[data-k="'+n+'"]',rb),pb=$('[data-pub]',rb),bar=$('.prog',rb);
+    const shf=$('#shf',box),addb=$('[data-addshot]',box);
+    if(addb){addb.onclick=()=>{shf.value='';shf.click()};addb.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();addb.click()}}}
+    shf.onchange=async()=>{const L=[...shf.files];if(!L.length)return;let n=0;
+      for(const f of L){if(f.size>8*1048576){toast(f.name+' أكبر من 8MB',1);continue}
+        try{toast('رفع السكرين '+(++n)+'/'+L.length+'…');await upload('/api/admin/apps/'+id+'/shot',f)}catch(x){toast(x.message,1);break}}
+      viewAdmin(id)};
+    $$('[data-ds]',box).forEach(b=>b.onclick=async()=>{try{await api('/api/admin/apps/'+id+'/shot/'+b.dataset.ds,{method:'DELETE'});viewAdmin(id)}catch(x){toast(x.message,1)}});
+    const vf=$('#vf',box),vbar=$('.vprog',box);
+    vf.onchange=async()=>{const f=vf.files[0];if(!f)return;if(f.size>(d.maxVideoMB||200)*1048576)return toast('الفيديو أكبر من '+(d.maxVideoMB||200)+'MB — استعمل رابط',1);
+      vbar.style.display='block';try{await upload('/api/admin/apps/'+id+'/video',f,{},x=>{$('i',vbar).style.width=Math.round(x*100)+'%'});toast('تم رفع الفيديو ✓');viewAdmin(id)}catch(x){toast(x.message,1);vbar.style.display='none'}};
+    $('[data-vurl]',box).onclick=async()=>{const u=$('[data-k="vurl"]',box).value.trim();if(!u)return toast('حط الرابط',1);try{await api('/api/admin/apps/'+id+'/video',{method:'POST',body:{url:u}});toast('تم ✓');viewAdmin(id)}catch(x){toast(x.message,1)}};
+    const dvb=$('[data-delvid]',box);if(dvb)dvb.onclick=async()=>{if(!confirm('نمسح الفيديو؟'))return;try{await api('/api/admin/apps/'+id+'/video',{method:'DELETE'});viewAdmin(id)}catch(x){toast(x.message,1)}};
+    $$('.rel',box).forEach(rb=>{const p=rb.dataset.p,k=n=>$('[data-k="'+n+'"]',rb),pb=$('[data-pub]',rb),bar=$('.prog',rb),stt=$('[data-st]',rb);
+      k('file').onchange=async()=>{const f=k('file').files[0];if(!f)return;stt.textContent='جاري قراءة رقم النسخة من الملف…';
+        const r=await readBuild(f,p);if(r.name)k('v').value=r.name;if(r.code!=null)k('b').value=r.code;
+        stt.textContent=r.name?'✓ قريتها من '+(r.guess?'اسم الملف':'الملف')+': v'+r.name+(r.code!=null?' · build '+r.code:'')+' — تقدر تبدّلها':'ما قدرتش نقرا الرقم من الملف، كتبو يدويا'};
       pb.onclick=async()=>{const v=k('v').value.trim(),f=k('file').files[0],url=k('url').value.trim();
         if(!v)return toast('كتب رقم النسخة',1);if(!f&&!url)return toast('اختر ملف أو حط رابط',1);
         if(f&&f.size>d.maxMB*1048576)return toast('الملف أكبر من '+d.maxMB+'MB — استعمل رابط',1);
         pb.disabled=true;
         try{let r;
-          if(f){bar.style.display='block';r=await upload('/api/admin/apps/'+id+'/release/'+p,f,{'X-Version':encodeURIComponent(v),'X-Notes':encodeURIComponent(k('notes').value),'X-Notify':k('notify').value},x=>{$('i',bar).style.width=Math.round(x*100)+'%'})}
-          else r=await api('/api/admin/apps/'+id+'/release/'+p,{method:'POST',body:{version:v,notes:k('notes').value,url,notify:k('notify').value}});
+          if(f){bar.style.display='block';r=await upload('/api/admin/apps/'+id+'/release/'+p,f,{'X-Version':encodeURIComponent(v),'X-Build':encodeURIComponent(k('b').value.trim()),'X-Notes':encodeURIComponent(k('notes').value),'X-Notify':k('notify').value},x=>{$('i',bar).style.width=Math.round(x*100)+'%'})}
+          else r=await api('/api/admin/apps/'+id+'/release/'+p,{method:'POST',body:{version:v,build:k('b').value.trim(),notes:k('notes').value,url,notify:k('notify').value}});
           toast('تم النشر ✓ — إشعارات مبعوثة: '+r.notified);viewAdmin(id)}
         catch(x){toast(x.message,1);pb.disabled=false;bar.style.display='none'}}});
   });
@@ -373,5 +474,15 @@ addEventListener('hashchange',async()=>{if(!['friends'].includes(route))try{awai
 $('#view').innerHTML='<h1>&nbsp;</h1><div class="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
 boot();
 </script>
+<link rel="stylesheet" href="/sunshine-skin.css?v=1">
+<style>
+.tabs a{--c:10px;clip-path:var(--cp);border-radius:0!important}
+.tabs a.on{background:var(--a1)!important;color:#fff!important}
+.card,.box,.hero,.notes,.alert,details.ad,.rel,.empty,.modal form{--c:14px;clip-path:var(--cp);border-radius:0!important;border:0!important;box-shadow:inset 0 -3px 0 var(--a1)}
+.chip,.seg button{--c:7px;clip-path:var(--cp);border-radius:0!important}
+.btn.sm{--c:8px}
+</style>
+<script>if(/[?&]embed/.test(location.search))document.documentElement.classList.add('emb')</script>
+<style>html.emb::before,html.emb::after{display:none}html:root.emb body{background:transparent!important}.emb .top{display:none!important}#view>h1:first-child{}html.emb #view>h1:first-child{display:none}</style>
 </body>
 </html>

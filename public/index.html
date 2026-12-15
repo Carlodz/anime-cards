@@ -508,6 +508,7 @@ if(location.search.indexOf('slink=')>-1&&!location.hash)location.hash='#settings
 async function boot(){
  let me;try{me=(await J('/api/me')).user}catch{$('#login').style.display='grid';me=null}
  applyTheme(me&&me.theme);
+ if(me)sunshinePrompt();
  if(me){$('#pts').textContent=(me.pts||0).toLocaleString();$('#me').innerHTML=`${IM(img(me.pic,me.avatar))}<div><b>${E(me.username||me.name)}${RB(me.role,me)}</b><small><svg viewBox="0 0 8 8" width="8" height="8" fill="currentColor" aria-hidden="true" style="vertical-align:0"><circle cx="4" cy="4" r="4"/></svg> Online</small></div>`;{const mb=bnr(me.banner),me_=$('#me');if(mb){me_.style.setProperty('--fb',"url('"+mb+"')");me_.classList.add('mb')}else me_.classList.remove('mb')}{const tp=$('#tpp');if(tp)tp.src=img(me.pic,me.avatar);const tn=$('#tpn');if(tn)tn.textContent='@'+(me.username||me.name||'')}window.MY=me;if(me.role){$('#nadm').style.display=''}}
  J('/api/announcements').then(d=>{const a=d.items||[];
   $('#ac').innerHTML=a.length?a.map(x=>`<div class="ac"><img loading="lazy" decoding="async" src="${E(x.img||'/logo.png')}" alt=""><div><small>Announcement</small><b>${E(x.title)}</b><time>${ago(x.t)}</time></div></div>`).join(''):'<p class="empty">Nothing new yet.</p>'}).catch(()=>{});
@@ -528,7 +529,7 @@ $('#q').addEventListener('input',e=>draw(e.target.value.trim().toLowerCase()));
  document.addEventListener('click',e=>{if(!box.contains(e.target))close()});q.addEventListener('keydown',e=>{if(e.key==='Escape'){close();q.blur()}});
 })();
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);
- try{await J('/auth/loginpw',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:f.get('username'),password:f.get('password')})});$('#login').style.display='none';boot()}catch(s){$('#le').textContent=s===429?'Too many attempts. Wait a minute.':'Wrong username or password.'}});
+ try{await J('/auth/loginpw',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:f.get('username'),password:f.get('password')})});$('#login').style.display='none';try{sessionStorage.setItem('sunPrompt','1')}catch(_){}boot()}catch(s){$('#le').textContent=s===429?'Too many attempts. Wait a minute.':'Wrong username or password.'}});
 
 
 const SQP=['What was the name of your first pet?','What is your favorite anime character?','What city were you born in?','What was the name of your primary school?','What is your best friend\'s nickname?','What was your first phone?'];
@@ -736,7 +737,7 @@ function route(){if(location.hash.slice(1)==='settings'){loadSG();loadTH();initT
  document.querySelectorAll('.side a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));if(v)v().catch(()=>{V.innerHTML='<p class="empty">Log in to see this page.</p>'})}
 addEventListener('hashchange',route);route();
 $('#reg').onclick=e=>{e.preventDefault();$('#lf').style.display='none';$('#rf').style.display='grid'};$('#bk').onclick=e=>{e.preventDefault();$('#rf').style.display='none';$('#lf').style.display='grid'};
-$('#rf').addEventListener('submit',async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.sq=f.sqp==='_c'?f.sqc:f.sqp;delete f.sqp;delete f.sqc;if(String(f.sq||'').trim().length<8){$('#re').textContent='Pick a security question (8+ characters).';return}if(sqNormLen(f.sa)<3){$('#re').textContent='Your secret answer needs at least 3 letters or digits.';return}try{await P('/auth/register',f);$('#login').style.display='none';boot();route()}catch(x){$('#re').textContent=x===409?'Username taken.':'Check your details.'}});
+$('#rf').addEventListener('submit',async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.sq=f.sqp==='_c'?f.sqc:f.sqp;delete f.sqp;delete f.sqc;if(String(f.sq||'').trim().length<8){$('#re').textContent='Pick a security question (8+ characters).';return}if(sqNormLen(f.sa)<3){$('#re').textContent='Your secret answer needs at least 3 letters or digits.';return}try{await P('/auth/register',f);$('#login').style.display='none';try{sessionStorage.setItem('sunPrompt','1')}catch(_){}boot();route()}catch(x){$('#re').textContent=x===409?'Username taken.':'Check your details.'}});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-edit]');if(a){e.preventDefault();openEdit()}});
 $('#me').onclick=()=>window.MY&&openProfile(window.MY,'bot');
 boot();
@@ -750,4 +751,31 @@ addEventListener('pagehide',off);})();
 </script>
 <script src="/spotify.js?v=4"></script>
 <link rel="stylesheet" href="/anime.css?v=5"><script src="/anime.js?v=5"></script>
+<style>
+.sunm{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;animation:sunf .25s ease}
+@keyframes sunf{from{opacity:0}to{opacity:1}}
+.sunp{position:relative;width:min(400px,100%);text-align:center;padding:34px 28px 26px;border-radius:24px;background:radial-gradient(380px 220px at 50% 0,rgba(255,138,61,.28),transparent 70%),var(--panel,#12111d);border:1px solid var(--line,rgba(255,255,255,.07));box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.sunp img{width:84px;height:84px;border-radius:22px;object-fit:cover;box-shadow:0 10px 30px rgba(255,138,61,.35)}
+.sunp h3{margin:16px 0 4px;font-size:22px;font-weight:800;letter-spacing:-.3px}
+.sunp p{margin:0 0 4px;color:var(--mu,#8d89a6);font-size:14px}
+.sunp p[lang=ar]{margin-bottom:20px;font-size:15px;color:var(--tx,#f2f0fa)}
+.sunp .sund{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--a1,#ff8a3d),var(--a2,#ff4f8b));color:#fff;font-weight:800;font-size:15px;text-decoration:none}
+.sunp .sund:hover{filter:brightness(1.08)}
+.sunp .sunl{display:block;width:100%;margin-top:10px;background:none;border:0;color:var(--mu,#8d89a6);font:inherit;font-size:13px;cursor:pointer;padding:8px}
+.sunp .sunl:hover{color:var(--tx,#f2f0fa)}
+</style>
+<script>
+function sunshinePrompt(){
+ let f=null;try{f=sessionStorage.getItem('sunPrompt')}catch(_){}
+ if(!f||document.getElementById('sunm'))return;
+ try{sessionStorage.removeItem('sunPrompt')}catch(_){}
+ const m=document.createElement('div');m.className='sunm';m.id='sunm';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+ m.innerHTML='<div class="sunp"><img src="/sunshine-logo.png" alt="Sunshine Anime"><h3>Download Sunshine Anime</h3><p>Get the app to watch anime with your friends.</p><p lang="ar" dir="rtl">حمّل تطبيق Sunshine Anime</p><a class="sund" href="https://carlodz.github.io/sunshine/" target="_blank" rel="noopener">Download the app</a><button type="button" class="sunl">Maybe later</button></div>';
+ const x=()=>{m.remove();document.removeEventListener('keydown',k)},k=e=>{if(e.key==='Escape')x()};
+ m.addEventListener('click',e=>{if(e.target===m)x()});
+ m.querySelector('.sunl').onclick=x;m.querySelector('.sund').addEventListener('click',()=>setTimeout(x,150));
+ document.addEventListener('keydown',k);document.body.appendChild(m);
+}
+(function(){const b=document.getElementById('stlogin');if(b)b.addEventListener('click',()=>{try{sessionStorage.setItem('sunPrompt','1')}catch(_){}})})();
+</script>
 </body></html>
